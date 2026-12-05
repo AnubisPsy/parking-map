@@ -8,6 +8,7 @@ import { localDateKey, tracksInRange } from '../lib/parkingGroups';
 import { summarizeTrack } from '../lib/trackSummary';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import AppHeader from '../components/ui/AppHeader';
+import DatePresets from '../components/ui/DatePresets';
 import { downloadTracks, TrackDetail, TrackList } from '../components/tracks/TrackReport';
 import { Skeleton } from '../components/ui/Skeleton';
 import { EmptyState, ErrorState } from '../components/ui/States';
@@ -116,6 +117,7 @@ export default function Tracks() {
                   Hasta
                   <input type="date" value={dateTo} min={dateFrom || undefined} onChange={(e) => setDateTo(e.target.value)} className="input input-sm" />
                 </label>
+                <DatePresets from={dateFrom} to={dateTo} onChange={(f, t) => { setDateFrom(f); setDateTo(t); }} />
                 <span role="status" className="small muted" style={{ marginLeft: 'auto' }}>
                   {summaries.length} {plural(summaries.length, 'recorrido')}
                 </span>

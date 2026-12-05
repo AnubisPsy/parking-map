@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import { GROUP_OPTIONS } from '../../lib/parkingGroups';
 import { plural } from '../../lib/format';
+import DatePresets from '../ui/DatePresets';
 
 // `locked`: solo muestra la agrupación (el mapa compartido conserva la del enlace)
 export function GroupPicker({ groupBy, onChange, locked = false }) {
@@ -59,6 +60,7 @@ export function DateRangeFilter({ from, to, onFromChange, onToChange, resultCoun
           </button>
         )}
       </div>
+      <DatePresets from={from} to={to} onChange={(f, t) => { onFromChange(f); onToChange(t); }} />
       {active && (
         <p role="status" className="small muted">
           {resultCount} {plural(resultCount, 'registro')} en el rango

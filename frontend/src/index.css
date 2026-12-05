@@ -254,6 +254,10 @@ select.input { cursor: pointer; }
 
 /* ── Estructura ───────────────────────────────────────────────── */
 .page { display: flex; flex-direction: column; height: 100dvh; min-height: 0; }
+.message-page { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 20px; text-align: center; }
+.message-page p { max-width: 44ch; }
+.message-page .btn { margin-top: 6px; }
+.message-next { font-weight: 600; color: var(--ink); }
 
 .app-header {
   position: relative;

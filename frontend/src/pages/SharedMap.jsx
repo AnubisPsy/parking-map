@@ -1,7 +1,8 @@
 import { lazy, Suspense, useMemo } from 'react';
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { Clock, MapPin, Search } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import { useShareData } from '../api/queries';
+import LinkMessage from '../components/ui/LinkMessage';
 import { buildUnitColors } from '../lib/colors';
 import { formatDateTime, plural } from '../lib/format';
 import { clipTracks, trackWindow } from '../lib/parkingGroups';
@@ -28,10 +29,10 @@ export default function SharedMap() {
 
   if (error) {
     if (error.status === 410) {
-      return <LinkMessage Icon={Clock} title="Enlace expirado" desc="Este enlace ya no es válido. Solicita uno nuevo." />;
+      return <LinkMessage expired />;
     }
     if (error.status === 404) {
-      return <LinkMessage Icon={Search} title="Enlace no encontrado" desc="El enlace no existe o fue eliminado." />;
+      return <LinkMessage />;
     }
     return (
       <FullPageMessage>
@@ -170,15 +171,5 @@ function SharedMapSkeleton() {
         <div className="map-area"><MapSkeleton /></div>
       </div>
     </div>
-  );
-}
-
-function LinkMessage({ Icon, title, desc }) {
-  return (
-    <FullPageMessage>
-      <Icon size={36} color="var(--ink-3)" />
-      <h1 className="page-title">{title}</h1>
-      <p className="muted">{desc}</p>
-    </FullPageMessage>
   );
 }

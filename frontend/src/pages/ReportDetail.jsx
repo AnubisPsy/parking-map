@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Search, Share2 } from 'lucide-react';
 import { useReport } from '../api/queries';
 import WeeklyReportView from '../components/report/WeeklyReportView';
+import AppHeader from '../components/ui/AppHeader';
 import { ReportSkeleton } from '../components/ui/Skeleton';
 import { ErrorState, FullPageMessage } from '../components/ui/States';
 import InfractionDetail from './InfractionDetail';
@@ -18,10 +19,10 @@ export default function ReportDetail() {
 
   if (error) {
     return (
-      <FullPageMessage>
+      <FullPageMessage header={<AppHeader />}>
         {error.status === 404 ? (
           <>
-            <Search size={36} color="var(--ink-3)" />
+            <Search size={36} color="var(--ink-3)" aria-hidden="true" />
             <h1 className="page-title">Reporte no encontrado</h1>
             <p className="muted">Es posible que haya sido eliminado.</p>
           </>

@@ -31,10 +31,12 @@ export function EmptyState({ icon: Icon, title, description, action, style }) {
 }
 
 // Mensaje a pantalla completa para rutas que no tienen nada más que mostrar
-export function FullPageMessage({ children }) {
+// `header`: el encabezado de la página, para que el mensaje no deje a nadie sin salida
+export function FullPageMessage({ header, children }) {
   return (
-    <main style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100dvh', gap: 10, padding: 20, textAlign: 'center' }}>
-      {children}
-    </main>
+    <div className="page">
+      {header}
+      <main className="message-page">{children}</main>
+    </div>
   );
 }

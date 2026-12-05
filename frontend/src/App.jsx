@@ -10,6 +10,7 @@ const ReportDetail = lazy(() => import('./pages/ReportDetail'));
 const SharedReport = lazy(() => import('./pages/SharedReport'));
 const SharedTracks = lazy(() => import('./pages/SharedTracks'));
 const SharedMapTracks = lazy(() => import('./pages/SharedMapTracks'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 
 export default function App() {
   return (
@@ -23,6 +24,7 @@ export default function App() {
         <Route path="/reports" element={<Reports />} />
         <Route path="/reports/:id" element={<ReportDetail />} />
         <Route path="/report/:token" element={<SharedReport />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>
   );

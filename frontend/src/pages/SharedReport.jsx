@@ -1,6 +1,6 @@
 import { Navigate, useParams } from 'react-router-dom';
-import { Search, Timer } from 'lucide-react';
 import { useShareData } from '../api/queries';
+import LinkMessage from '../components/ui/LinkMessage';
 import WeeklyReportView from '../components/report/WeeklyReportView';
 import { ReportSkeleton } from '../components/ui/Skeleton';
 import { ErrorState, FullPageMessage } from '../components/ui/States';
@@ -14,10 +14,10 @@ export default function SharedReport() {
 
   if (error) {
     if (error.status === 410) {
-      return <LinkMessage Icon={Timer} title="Enlace expirado" desc="Este enlace ya no es válido." />;
+      return <LinkMessage expired />;
     }
     if (error.status === 404) {
-      return <LinkMessage Icon={Search} title="Enlace no encontrado" desc="El enlace no existe o fue eliminado." />;
+      return <LinkMessage />;
     }
     return (
       <FullPageMessage>
@@ -34,14 +34,4 @@ export default function SharedReport() {
   }
 
   return <WeeklyReportView report={data.report} expiresAt={data.expires_at} />;
-}
-
-function LinkMessage({ Icon, title, desc }) {
-  return (
-    <FullPageMessage>
-      <Icon size={36} color="var(--ink-3)" />
-      <h1 className="page-title">{title}</h1>
-      <p className="muted">{desc}</p>
-    </FullPageMessage>
-  );
 }

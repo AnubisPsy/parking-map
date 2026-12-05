@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { Clock, Search } from 'lucide-react';
 import { useShareData } from '../api/queries';
+import LinkMessage from '../components/ui/LinkMessage';
 import { sharedMapNav } from '../components/ui/AppHeader';
 import { Skeleton } from '../components/ui/Skeleton';
 import { ErrorState, FullPageMessage } from '../components/ui/States';
@@ -31,24 +31,12 @@ export default function SharedMapTracks() {
   }
 
   if (error) {
-    const message = error.status === 410
-      ? { Icon: Clock, title: 'Enlace expirado', desc: 'Este enlace ya no es válido. Solicita uno nuevo.' }
-      : error.status === 404
-        ? { Icon: Search, title: 'Enlace no encontrado', desc: 'El enlace no existe o fue eliminado.' }
-        : null;
-    if (!message) {
-      return (
-        <FullPageMessage>
-          <h1 className="page-title">Recorridos compartidos</h1>
-          <ErrorState title="Error al cargar los recorridos" message={error.message} onRetry={refetch} />
-        </FullPageMessage>
-      );
-    }
+    if (error.status === 410) return <LinkMessage expired />;
+    if (error.status === 404) return <LinkMessage />;
     return (
       <FullPageMessage>
-        <message.Icon size={36} color="var(--ink-3)" />
-        <h1 className="page-title">{message.title}</h1>
-        <p className="muted">{message.desc}</p>
+        <h1 className="page-title">Recorridos compartidos</h1>
+        <ErrorState title="Error al cargar los recorridos" message={error.message} onRetry={refetch} />
       </FullPageMessage>
     );
   }

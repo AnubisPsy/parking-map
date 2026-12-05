@@ -35,10 +35,14 @@ function FitBounds({ parkings, tracks, playerReady }) {
     // Lo de abajo queda libre para el reproductor, que no debe tapar la ruta ni las paradas
     const fit = () => map.fitBounds(bounds, { paddingTopLeft: [50, 50], paddingBottomRight: [50, 50 + playerInset(map)], maxZoom: 15 });
     // Leaflet descarta un encuadre pedido mientras anima otro zoom (p. ej. llegan los
-    // recorridos justo después de los pines): se encuadra al terminar
+    // recorridos justo después de los pines): se encuadra al terminar, salvo que antes
+    // empiece otro movimiento (p. ej. ir a un registro de la lista), que manda
     if (map._animatingZoom) {
-      map.once('zoomend', fit);
-      return () => map.off('zoomend', fit);
+      const cancel = () => map.off('zoomend', pending);
+      const pending = () => { map.off('movestart', cancel); fit(); };
+      map.once('zoomend', pending);
+      map.once('movestart', cancel);
+      return () => { map.off('zoomend', pending); map.off('movestart', cancel); };
     }
     fit();
   }, [parkings, tracks, playerReady, map]);

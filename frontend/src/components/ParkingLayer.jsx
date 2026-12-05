@@ -142,9 +142,18 @@ function ParkingLayer({ parkings, unitColors, highlightId, onMarkerClick, parked
 
     const showPopup = () => setPopupId(highlightId);
     // Dentro de un grupo el pin no existe en el mapa hasta acercarse lo suficiente
-    if (groupRef.current?.zoomToShowLayer && groupRef.current.hasLayer(marker)) {
-      groupRef.current.zoomToShowLayer(marker, showPopup);
-      return undefined;
+    const group = groupRef.current;
+    if (group?.zoomToShowLayer && group.hasLayer(marker)) {
+      // Si el grupo avisa antes de que el mapa termine de acercarse, a veces al terminar su
+      // animación deja sin dibujar el pin y sus vecinos: se vuelve a calcular lo visible
+      const redraw = () => {
+        if (!map.hasLayer(marker) && group.hasLayer(marker) && !group._inZoomAnimation) group._moveEnd();
+      };
+      group.zoomToShowLayer(marker, () => {
+        showPopup();
+        group.once('animationend', redraw);
+      });
+      return () => { group.off('animationend', redraw); };
     }
     // El popup espera a que termine el vuelo: su ajuste automático lo interrumpiría
     map.once('moveend', showPopup);

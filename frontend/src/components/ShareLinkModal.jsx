@@ -4,6 +4,7 @@ import { CheckCircle2, Copy, Check, ExternalLink } from 'lucide-react';
 import { copyToClipboard } from '../lib/clipboard';
 import { formatDateTime, formatDay as shortDate, plural } from '../lib/format';
 import { GROUP_OPTIONS } from '../lib/parkingGroups';
+import { shareUrl } from '../lib/shareUrl';
 import Modal from './ui/Modal';
 
 const DURATIONS = [
@@ -57,15 +58,17 @@ export default function ShareLinkModal({ view, onClose }) {
         unit_ids: view.unitId ? [view.unitId] : null,
         exclude_track_ids: hidden.map((t) => t.id),
         expires_in_minutes: mins,
+        // Se guarda con el enlace para que "Mis enlaces" lo copie y lo describa igual
+        view: {
+          groupBy: view.groupBy,
+          ...(view.from && { from: view.from }),
+          ...(view.to && { to: view.to }),
+          ...(view.openKey !== 'all' && { open: view.openKey }),
+          summary: [groupLabel, view.openLabel, view.from || view.to ? datesText(view.from, view.to) : null]
+            .filter(Boolean).join(' · ').slice(0, 300),
+        },
       });
-      const params = new URLSearchParams();
-      if (view.groupBy !== 'unit') params.set('groupBy', view.groupBy);
-      if (view.from) params.set('from', view.from);
-      if (view.to) params.set('to', view.to);
-      if (view.openKey !== 'all') params.set('open', view.openKey);
-      const qs = params.toString();
-      const base = `${window.location.origin}/map/${data.token}`;
-      setResult({ url: qs ? `${base}?${qs}` : base, expires_at: data.expires_at });
+      setResult({ url: shareUrl(data), expires_at: data.expires_at });
     } catch (err) {
       setError(err.message);
     }

@@ -3,6 +3,7 @@ import { useDeleteShares, useShares } from '../api/queries';
 import { Copy, Check, ExternalLink, Trash2, Link2, Clock, CheckCircle2, MinusCircle } from 'lucide-react';
 import { copyToClipboard } from '../lib/clipboard';
 import { formatDateTime, formatMinutes, plural } from '../lib/format';
+import { shareUrl } from '../lib/shareUrl';
 import { useConfirm } from './ConfirmModal';
 import Modal from './ui/Modal';
 import { ListSkeleton } from './ui/Skeleton';
@@ -29,20 +30,15 @@ function getProgress(createdAt, expiresAt, now) {
   return Math.min(100, Math.max(0, (elapsed / total) * 100));
 }
 
-// Cada tipo de enlace vive en su propia ruta
-const ROUTES = { report: 'report', tracks: 'recorrido' };
-function shareUrl(share) {
-  const route = ROUTES[share.type] || 'map';
-  return `${window.location.origin}/${route}/${share.token}`;
-}
-
 function shareScope(share) {
   if (share.type === 'report') return 'Reporte';
   if (share.type === 'tracks') {
     const count = share.track_count ?? 0;
     return `${count} ${plural(count, 'recorrido')} · ${(share.unit_ids || []).join(', ')}`;
   }
-  return share.unit_ids ? share.unit_ids.join(', ') : 'Todas las unidades';
+  const units = share.unit_ids ? share.unit_ids.join(', ') : 'Todas las unidades';
+  // Los enlaces creados antes de guardar la vista solo saben sus unidades
+  return share.view?.summary ? `${units} · ${share.view.summary}` : units;
 }
 
 export default function SharesListModal({ onClose }) {

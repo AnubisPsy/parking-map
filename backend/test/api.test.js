@@ -246,6 +246,19 @@ describe('enlaces compartidos', () => {
     assert.equal(body.parkings.length, 2); // la parada de B y el registro suelto
   });
 
+  test('el mapa compartido guarda su vista y la lista la devuelve', async () => {
+    const view = { groupBy: 'date', from: '2026-10-20', to: '2026-10-22', open: '2026-10-21', summary: 'Fecha · 21 oct 2026' };
+    await request(app).post('/api/shares').send({ view }).expect(201);
+    const { body } = await request(app).get('/api/shares');
+    assert.deepEqual(body.data?.[0]?.view ?? body[0]?.view, view);
+  });
+
+  test('rechaza vistas con campos desconocidos o fechas mal formadas', async () => {
+    await request(app).post('/api/shares').send({ view: { groupBy: 'otra' } }).expect(400);
+    await request(app).post('/api/shares').send({ view: { from: '20/10/2026' } }).expect(400);
+    await request(app).post('/api/shares').send({ view: { url: 'https://otro.sitio' } }).expect(400);
+  });
+
   test('responde 410 al expirar y 404 si no existe', async () => {
     fs.writeFileSync(file('shares'), JSON.stringify([{
       id: '1', token: 'abc', type: 'parking', snapshot: [], expires_at: '2020-01-01T00:00:00Z', created_at: '2020-01-01T00:00:00Z',

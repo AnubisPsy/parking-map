@@ -93,12 +93,22 @@ const reportBody = z.object({
   infractions: reportRows,
 }).refine((report) => report.label || report.week_label, REQUIRED_REPORT);
 
+const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
+
 const shareBody = z.object({
   unit_ids: z.array(z.string().max(100)).max(10_000).nullish().transform((ids) => ids ?? null),
   report_id: z.string().max(100).nullish().transform((id) => id ?? null),
   track_ids: z.array(z.string().max(100)).min(1, 'Elige al menos un recorrido').max(1000).nullish().transform((ids) => ids ?? null),
   // Mapa compartido: recorridos que no se incluyen (desmarcados en la vista), con sus paradas
   exclude_track_ids: z.array(z.string().max(100)).max(1000).nullish().transform((ids) => ids ?? []),
+  // Mapa compartido: la vista con la que se creó, para que "Mis enlaces" abra y copie la misma
+  view: z.object({
+    groupBy: z.enum(['unit', 'date', 'address', 'date_unit']).optional(),
+    from: z.string().regex(DAY_KEY).optional(),
+    to: z.string().regex(DAY_KEY).optional(),
+    open: z.string().max(300).optional(),
+    summary: z.string().max(300).optional(),
+  }).strict().nullish().transform((v) => v ?? null),
   expires_in_minutes: z.coerce.number({ error: 'expires_in_minutes debe ser entre 1 y 10080 (7 días)' })
     .int('expires_in_minutes debe ser entre 1 y 10080 (7 días)')
     .min(1, 'expires_in_minutes debe ser entre 1 y 10080 (7 días)')

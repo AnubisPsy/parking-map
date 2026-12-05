@@ -14,6 +14,7 @@ function toSummary(share) {
     type: share.type,
     unit_ids: share.unit_ids,
     ...(share.type === 'tracks' && { track_count: share.tracks_snapshot.length }),
+    view: share.view ?? null,
     expires_at: share.expires_at,
     created_at: share.created_at,
   };
@@ -35,7 +36,7 @@ router.delete('/:id', (req, res) => {
 });
 
 router.post('/', validate(shareBody), (req, res) => {
-  const { unit_ids, expires_in_minutes, report_id, track_ids, exclude_track_ids } = req.valid;
+  const { unit_ids, expires_in_minutes, report_id, track_ids, exclude_track_ids, view } = req.valid;
 
   const token = randomBytes(20).toString('hex');
   const expiresAt = new Date(Date.now() + expires_in_minutes * 60 * 1000).toISOString();
@@ -90,6 +91,7 @@ router.post('/', validate(shareBody), (req, res) => {
     token,
     type: 'parking',
     unit_ids,
+    view,
     expires_at: expiresAt,
     created_at: new Date().toISOString(),
     snapshot,

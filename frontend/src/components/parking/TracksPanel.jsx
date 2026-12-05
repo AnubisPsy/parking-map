@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, Trash2 } from 'lucide-react';
 import { NEUTRAL } from '../../lib/colors';
-import { formatDateTimeShort, formatTime } from '../../lib/format';
+import { formatSpan } from '../../lib/format';
 import { dayLabel, localDateKey } from '../../lib/parkingGroups';
 
 const shortDay = (day) =>
@@ -65,7 +65,7 @@ export default function TracksPanel({ tracks, view, onGroupByDate, selectedCount
                   <span style={{ fontWeight: 600 }}>{t.unit_id}</span>
                   {t.unit_name && <span className="muted"> · {t.unit_name}</span>}
                   <span className="muted truncate" style={{ display: 'block' }}>
-                    {formatDateTimeShort(t.start)} → {formatTime(t.end)} · {t.points.length} puntos
+                    {formatSpan(t.start, t.end)}
                   </span>
                 </span>
               </label>

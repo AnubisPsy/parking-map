@@ -1,7 +1,7 @@
 import { formatClock, formatDate, formatMinutes, googleMapsUrl } from './trackSummary';
 
 const SUMMARY_COLUMNS = [
-  ['Unidad', 10], ['Placa', 12], ['Fecha', 12], ['Inicio', 8], ['Fin', 8],
+  ['Unidad', 10], ['Placa', 12], ['Inicio', 17], ['Fin', 17],
   ['Duración', 14], ['Distancia (km)', 14], ['Paradas', 9],
   ['Tiempo detenido', 16], ['Tiempo en movimiento', 20], ['Parada más larga', 26],
 ];
@@ -19,9 +19,9 @@ function summaryRow(s) {
   return {
     Unidad: s.unitId,
     Placa: s.unitName || '',
-    Fecha: formatDate(s.start),
-    Inicio: formatClock(s.start),
-    Fin: formatClock(s.end),
+    // Un recorrido puede abarcar varios días: inicio y fin llevan su propia fecha
+    Inicio: `${formatDate(s.start)} ${formatClock(s.start)}`,
+    Fin: `${formatDate(s.end)} ${formatClock(s.end)}`,
     Duración: formatMinutes(s.totalMinutes),
     'Distancia (km)': Math.round(s.distanceKm * 10) / 10,
     Paradas: s.stops.length,

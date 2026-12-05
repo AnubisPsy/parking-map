@@ -35,6 +35,16 @@ export function formatDay(isoDate) {
   });
 }
 
+// Lapso de un recorrido. Un día: "20 oct 2026 · 06:00–17:50". Varios: "26 oct → 10 nov 2026 · 16 días"
+export function formatSpan(start, end) {
+  const a = new Date(start), b = new Date(end);
+  const time = (d) => d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const day = (d, year) => d.toLocaleDateString('es-MX', { day: 'numeric', month: 'short', ...(year && { year: 'numeric' }) });
+  if (a.toDateString() === b.toDateString()) return `${day(a, true)} · ${time(a)}–${time(b)}`;
+  const days = Math.round((new Date(b).setHours(12, 0, 0, 0) - new Date(a).setHours(12, 0, 0, 0)) / 86400000) + 1;
+  return `${day(a, a.getFullYear() !== b.getFullYear())} → ${day(b, true)} · ${days} días`;
+}
+
 export function plural(count, singular, pluralForm = `${singular}s`) {
   return count === 1 ? singular : pluralForm;
 }

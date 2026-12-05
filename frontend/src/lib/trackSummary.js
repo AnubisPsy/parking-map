@@ -12,6 +12,41 @@ function distanceKm(a, b) {
 
 const minutesBetween = (from, to) => Math.max(0, Math.round((to - from) / 60000));
 
+// Más de una hora sin puntos GPS y sin parada registrada: el equipo estuvo apagado o sin señal.
+// Ese tiempo no es movimiento ni parada, así que no cuenta en la duración del recorrido.
+const GAP_MS = 60 * 60000;
+
+// Partes de [from, to] que no tapa ninguna parada (las paradas no se enciman y van ordenadas)
+function uncovered(from, to, stops) {
+  const parts = [];
+  let cursor = from;
+  for (const s of stops) {
+    const a = s.arrival.getTime(), b = s.departure.getTime();
+    if (b <= cursor || a >= to) continue;
+    if (a > cursor) parts.push([cursor, a]);
+    cursor = Math.max(cursor, b);
+  }
+  if (cursor < to) parts.push([cursor, to]);
+  return parts;
+}
+
+function signalGaps(points, stops) {
+  const gaps = [];
+  for (let i = 1; i < points.length; i++) {
+    const from = new Date(points[i - 1].t).getTime();
+    const to = new Date(points[i].t).getTime();
+    if (to - from > GAP_MS) gaps.push(...uncovered(from, to, stops));
+  }
+  return gaps;
+}
+
+// Minutos de [from, to] que caen en huecos sin señal
+function gapMinutes(gaps, from, to) {
+  let ms = 0;
+  for (const [a, b] of gaps) ms += Math.max(0, Math.min(b, to) - Math.max(a, from));
+  return Math.round(ms / 60000);
+}
+
 export const googleMapsUrl = (lat, lng) => `https://www.google.com/maps?q=${lat},${lng}`;
 
 // `parkings` son todos los estacionamientos: las paradas del recorrido son las que se
@@ -40,13 +75,17 @@ export function summarizeTrack(track, parkings) {
       };
     });
 
+  const gaps = signalGaps(track.points, stops);
+
   // Tiempo de traslado desde que salió de la parada anterior, o desde el inicio del recorrido
   stops.forEach((stop, i) => {
     stop.index = i + 1;
-    stop.travelMinutes = minutesBetween(i === 0 ? start : stops[i - 1].departure, stop.arrival);
+    const from = i === 0 ? start : stops[i - 1].departure;
+    stop.travelMinutes = Math.max(0, minutesBetween(from, stop.arrival) - gapMinutes(gaps, from.getTime(), stop.arrival.getTime()));
   });
 
-  const totalMinutes = minutesBetween(start, end);
+  const offMinutes = gapMinutes(gaps, start.getTime(), end.getTime());
+  const totalMinutes = Math.max(0, minutesBetween(start, end) - offMinutes);
   const parkedMinutes = stops.reduce((sum, s) => sum + s.minutes, 0);
 
   return {
@@ -57,6 +96,7 @@ export function summarizeTrack(track, parkings) {
     start,
     end,
     totalMinutes,
+    offMinutes,
     parkedMinutes,
     movingMinutes: Math.max(0, totalMinutes - parkedMinutes),
     distanceKm: distance,
@@ -75,6 +115,13 @@ export function formatDate(date) {
 
 export function formatMinutes(minutes) {
   if (!minutes) return '0 min';
+  // Recorridos de varios días: "15 d 2 h" se lee mejor que "362 h 35 min"
+  if (minutes >= 24 * 60) {
+    const hours = Math.round(minutes / 60);
+    const d = Math.floor(hours / 24);
+    const h = hours % 24;
+    return h === 0 ? `${d} d` : `${d} d ${h} h`;
+  }
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
   if (h === 0) return `${m} min`;

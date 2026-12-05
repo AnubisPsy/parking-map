@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from 'react';
 import { Download, ExternalLink, MapPin } from 'lucide-react';
 import { exportTracksToExcel } from '../../lib/exportTracks';
-import { plural } from '../../lib/format';
+import { formatSpan, plural } from '../../lib/format';
 import { localDateKey } from '../../lib/parkingGroups';
 import {
   formatClock, formatDate, formatKm, formatMinutes, googleMapsUrl,
@@ -36,7 +36,7 @@ export function TrackList({ summaries, selectedId, unitColors, onSelect }) {
                   {s.unitName && <span className="muted truncate">· {s.unitName}</span>}
                 </span>
                 <span className="small muted" style={{ display: 'block', paddingLeft: 16 }}>
-                  {formatDate(s.start)} · {formatClock(s.start)} → {formatClock(s.end)}
+                  {formatSpan(s.start, s.end)}
                 </span>
                 <span className="small muted" style={{ display: 'block', paddingLeft: 16 }}>
                   {s.stops.length} {plural(s.stops.length, 'parada')} · {formatKm(s.distanceKm)}
@@ -59,7 +59,7 @@ export function TrackDetail({ summary: s, color }) {
           <span className="dot" style={{ background: color }} />
           <div>
             <h2 style={{ fontSize: 16 }}>{s.unitId}{s.unitName && <span className="muted" style={{ fontWeight: 400 }}> · {s.unitName}</span>}</h2>
-            <p className="small muted">{formatDate(s.start)} · de {formatClock(s.start)} a {formatClock(s.end)}{s.address && ` · ${s.address}`}</p>
+            <p className="small muted">{formatSpan(s.start, s.end)}{s.address && ` · ${s.address}`}</p>
           </div>
         </div>
         <button className="btn btn-secondary" onClick={() => downloadTracks([s], fileName)}>

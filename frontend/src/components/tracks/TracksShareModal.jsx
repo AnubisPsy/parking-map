@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { Check, CheckCircle2, Copy, ExternalLink, Loader2 } from 'lucide-react';
 import { useCreateShareLink } from '../../api/queries';
 import { copyToClipboard } from '../../lib/clipboard';
-import { formatDateTime, plural } from '../../lib/format';
-import { formatClock, formatDate } from '../../lib/trackSummary';
+import { formatDateTime, formatSpan, plural } from '../../lib/format';
 import Modal from '../ui/Modal';
 
 const OPTIONS = [
@@ -82,7 +81,7 @@ export default function TracksShareModal({ selected, summaries, onClose }) {
             <span>
               Este recorrido
               <span className="small muted" style={{ display: 'block' }}>
-                {selected.unitId} · {formatDate(selected.start)} · {formatClock(selected.start)} → {formatClock(selected.end)}
+                {selected.unitId} · {formatSpan(selected.start, selected.end)}
               </span>
             </span>
           </label>

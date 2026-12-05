@@ -3,16 +3,10 @@ import { Check, CheckCircle2, Copy, Loader2 } from 'lucide-react';
 import { useCreateShareLink } from '../../api/queries';
 import { copyToClipboard } from '../../lib/clipboard';
 import Modal from '../ui/Modal';
-
-const OPTIONS = [
-  { label: '1 hora', value: 60 },
-  { label: '24 horas', value: 1440 },
-  { label: '3 días', value: 4320 },
-  { label: '7 días', value: 10080 },
-];
+import ShareDuration, { DEFAULT_SHARE_MINUTES } from '../ui/ShareDuration';
 
 export default function ReportShareModal({ reportId, title, onClose }) {
-  const [mins, setMins] = useState(1440);
+  const [mins, setMins] = useState(DEFAULT_SHARE_MINUTES);
   const [link, setLink] = useState('');
   const [copied, setCopied] = useState(false);
   const createLink = useCreateShareLink();
@@ -65,16 +59,7 @@ export default function ReportShareModal({ reportId, title, onClose }) {
       )}
     >
       <div className="stack">
-        <div className="field">
-          <span id="share-duration" className="field-label">Vigencia</span>
-          <div className="segmented" role="group" aria-labelledby="share-duration">
-            {OPTIONS.map((o) => (
-              <button key={o.value} onClick={() => setMins(o.value)} aria-pressed={mins === o.value}>
-                {o.label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <ShareDuration value={mins} onChange={setMins} />
         {createLink.error && <div role="alert" className="notice notice-error">{createLink.error.message}</div>}
       </div>
     </Modal>

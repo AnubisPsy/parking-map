@@ -4,18 +4,12 @@ import { useCreateShareLink } from '../../api/queries';
 import { copyToClipboard } from '../../lib/clipboard';
 import { formatDateTime, formatSpan, plural } from '../../lib/format';
 import Modal from '../ui/Modal';
-
-const OPTIONS = [
-  { label: '1 hora', value: 60 },
-  { label: '24 horas', value: 1440 },
-  { label: '3 días', value: 4320 },
-  { label: '7 días', value: 10080 },
-];
+import ShareDuration, { DEFAULT_SHARE_MINUTES } from '../ui/ShareDuration';
 
 // Enlace de solo lectura al reporte de recorridos: resumen, paradas y exportación a Excel
 export default function TracksShareModal({ selected, summaries, onClose }) {
   const [scope, setScope] = useState('one'); // 'one' | 'all'
-  const [mins, setMins] = useState(1440);
+  const [mins, setMins] = useState(DEFAULT_SHARE_MINUTES);
   const [result, setResult] = useState(null);
   const [copied, setCopied] = useState(false);
   const createLink = useCreateShareLink();
@@ -96,16 +90,7 @@ export default function TracksShareModal({ selected, summaries, onClose }) {
           )}
         </fieldset>
 
-        <div className="field">
-          <span id="tracks-share-duration" className="field-label">Vigencia</span>
-          <div className="segmented" role="group" aria-labelledby="tracks-share-duration">
-            {OPTIONS.map((o) => (
-              <button key={o.value} onClick={() => setMins(o.value)} aria-pressed={mins === o.value}>
-                {o.label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <ShareDuration value={mins} onChange={setMins} />
         {createLink.error && <div role="alert" className="notice notice-error">{createLink.error.message}</div>}
       </div>
     </Modal>

@@ -5,7 +5,8 @@ import {
   Play, Pause, SkipBack, SkipForward, StepBack, StepForward,
   ChevronsLeft, ChevronsRight, Crosshair, Minimize2, Route, LocateFixed,
 } from 'lucide-react';
-import { formatMinutes, formatTime } from '../lib/format';
+import { formatDayShort, formatMinutes, formatTime } from '../lib/format';
+import { localDateKey } from '../lib/parkingGroups';
 
 const SPEEDS = [1, 10, 30, 60, 120, 300, 600];
 
@@ -50,8 +51,10 @@ function fmtClock(ms) {
   return new Date(ms).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
 }
 
+// "jue 22 oct": el día de la semana ayuda a ubicarse en recorridos de varios días
 function fmtDay(ms) {
-  return new Date(ms).toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' });
+  const weekday = new Date(ms).toLocaleDateString('es-MX', { weekday: 'short' }).replace('.', '');
+  return `${weekday} ${formatDayShort(localDateKey(ms))}`;
 }
 
 function trackStatus(track, ms) {
@@ -352,7 +355,7 @@ export function PlaybackPanel({ tracks, playback, followId, setFollowId, showRou
     <div className="map-control player">
       <div className="row">
         <span className="player-clock">{fmtClock(time)}</span>
-        <span className="small muted cap-first">{fmtDay(time)}</span>
+        <span className="small muted">{fmtDay(time)}</span>
         <button
           onClick={() => setShowRoute(v => !v)}
           className="player-toggle"
@@ -423,8 +426,8 @@ export function PlaybackPanel({ tracks, playback, followId, setFollowId, showRou
         className="player-range"
       />
       <div className="row-between muted" style={{ fontSize: 11, marginBottom: 6 }}>
-        <span>{fmtDay(range.min)} {formatTime(range.min)}</span>
-        <span>{fmtDay(range.max)} {formatTime(range.max)}</span>
+        <span>{fmtDay(range.min)}, {formatTime(range.min)}</span>
+        <span>{fmtDay(range.max)}, {formatTime(range.max)}</span>
       </div>
 
       <div className="player-controls">

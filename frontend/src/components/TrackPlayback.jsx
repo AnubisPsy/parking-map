@@ -267,14 +267,27 @@ function Vehicle({ track, time, showRoute }) {
   );
 }
 
+// Alto que tapa el reproductor en la parte de abajo del mapa (0 si no está). El mapa
+// encuadra y sigue a la unidad dentro de lo que queda visible encima de él.
+export function playerInset(map) {
+  const container = map.getContainer();
+  const player = container.parentElement?.querySelector(':scope > .player');
+  if (!player) return 0;
+  const top = player.getBoundingClientRect().top - container.getBoundingClientRect().top;
+  return Math.max(0, Math.round(container.clientHeight - top));
+}
+
 function FollowVehicle({ track, time }) {
   const map = useMap();
   useEffect(() => {
     if (!track || time == null) return;
     const { lat, lng } = positionAt(track, time);
+    // Centro de la parte visible: encima del reproductor
+    const size = map.getSize();
+    const target = L.point(size.x / 2, (size.y - playerInset(map)) / 2);
     // Cada desplazamiento hace que Leaflet recalcule mosaicos, puntos y rutas: con la
     // unidad quieta no hay nada que mover y se evita repetir ese trabajo en cada cuadro
-    const offset = map.latLngToContainerPoint([lat, lng]).subtract(map.getSize().divideBy(2));
+    const offset = map.latLngToContainerPoint([lat, lng]).subtract(target);
     if (Math.abs(offset.x) < 1 && Math.abs(offset.y) < 1) return;
     map.panBy(offset, { animate: false });
   }, [map, track, time]);

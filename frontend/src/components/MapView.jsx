@@ -4,7 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import MapTypePicker, { MAP_TYPES } from './MapTypePicker';
 import ParkingLayer from './ParkingLayer';
 import MapUnmountGuard from './MapUnmountGuard';
-import { usePlayback, TrackStaticLayers, TrackDynamicLayers, PlaybackPanel, parkedStopIds } from './TrackPlayback';
+import { usePlayback, TrackStaticLayers, TrackDynamicLayers, PlaybackPanel, parkedStopIds, playerInset } from './TrackPlayback';
 
 const NO_TRACKS = [];
 const BACKDROP_ZOOM = 15;
@@ -21,16 +21,27 @@ function BackdropLayer({ type }) {
   return <TileLayer url={type.url} subdomains={type.subdomains} maxNativeZoom={BACKDROP_ZOOM} zIndex={0} />;
 }
 
-function FitBounds({ parkings, tracks }) {
+// `playerReady`: con recorridos, el reproductor aparece un render después que ellos;
+// se espera a que esté para medir cuánto tapa
+function FitBounds({ parkings, tracks, playerReady }) {
   const map = useMap();
   useEffect(() => {
+    if (!playerReady) return;
     const bounds = [
       ...parkings.map(p => [p.latitude, p.longitude]),
       ...tracks.flatMap(t => t.pts.map(p => [p.lat, p.lng])),
     ];
     if (!bounds.length) return;
-    map.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 });
-  }, [parkings, tracks, map]);
+    // Lo de abajo queda libre para el reproductor, que no debe tapar la ruta ni las paradas
+    const fit = () => map.fitBounds(bounds, { paddingTopLeft: [50, 50], paddingBottomRight: [50, 50 + playerInset(map)], maxZoom: 15 });
+    // Leaflet descarta un encuadre pedido mientras anima otro zoom (p. ej. llegan los
+    // recorridos justo después de los pines): se encuadra al terminar
+    if (map._animatingZoom) {
+      map.once('zoomend', fit);
+      return () => map.off('zoomend', fit);
+    }
+    fit();
+  }, [parkings, tracks, playerReady, map]);
   return null;
 }
 
@@ -78,7 +89,7 @@ export default function MapView({ parkings: latestParkings, unitColors: latestCo
           url={current.url}
           subdomains={current.subdomains}
         />
-        {(parkings.length > 0 || tracks.length > 0) && <FitBounds parkings={parkings} tracks={tracks} />}
+        {(parkings.length > 0 || tracks.length > 0) && <FitBounds parkings={parkings} tracks={tracks} playerReady={tracks.length === 0 || playback.time != null} />}
         <TrackStaticLayers tracks={tracks} onSeek={playback.seek} showRoute={showRoute} />
         <ParkingLayer
           parkings={parkings}

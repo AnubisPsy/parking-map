@@ -2,16 +2,12 @@ import { useState, useRef } from 'react';
 import * as XLSX from 'xlsx';
 import { createTrack } from '../api';
 import { CheckCircle2, AlertTriangle, Loader2, Plus, Trash2 } from 'lucide-react';
-import { plural } from '../lib/format';
+import { formatDateTime, plural } from '../lib/format';
 import DropZone from './ui/DropZone';
 import { parseTrackWorkbook } from '../utils/excelParse';
 import Modal from './ui/Modal';
 
-function fmtTime(iso) {
-  return new Date(iso).toLocaleString('es-MX', {
-    day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit',
-  });
-}
+const fmtTime = formatDateTime;
 
 function readWorkbook(file) {
   return new Promise((resolve, reject) => {

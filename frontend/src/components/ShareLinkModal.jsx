@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useCreateShareLink } from '../api/queries';
 import { CheckCircle2, Copy, Check, ExternalLink } from 'lucide-react';
 import { copyToClipboard } from '../lib/clipboard';
-import { formatDateTime, plural } from '../lib/format';
+import { formatDateTime, formatDay as shortDate, plural } from '../lib/format';
 import { GROUP_OPTIONS } from '../lib/parkingGroups';
 import Modal from './ui/Modal';
 
@@ -18,7 +18,6 @@ const DURATIONS = [
   { label: 'Personalizado…', value: 'custom' },
 ];
 
-const shortDate = (day) => new Date(`${day}T12:00:00`).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
 
 function datesText(from, to) {
   if (from && to) return from === to ? shortDate(from) : `Del ${shortDate(from)} al ${shortDate(to)}`;

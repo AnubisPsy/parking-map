@@ -4,6 +4,7 @@ import { Check, AlertTriangle, Loader2 } from 'lucide-react';
 import DropZone from './ui/DropZone';
 import { useCreateReport } from '../api/queries';
 import Modal from './ui/Modal';
+import { formatDayRange } from '../lib/format';
 
 const DAY_SHEETS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
@@ -235,13 +236,7 @@ async function parseExcelFile(file) {
 
 function suggestLabel(filename, dateFrom, dateTo) {
   if (!dateFrom) return filename.replace(/\.(xlsm|xlsx)$/i, '');
-  const fmt = (iso) => {
-    const [, m, d] = iso.split('-');
-    const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-    return `${parseInt(d)} ${months[parseInt(m) - 1]}`;
-  };
-  const year = dateFrom.split('-')[0];
-  return `${fmt(dateFrom)} – ${fmt(dateTo)} ${year}`;
+  return formatDayRange(dateFrom, dateTo);
 }
 
 export default function ReportImportModal({ onClose }) {

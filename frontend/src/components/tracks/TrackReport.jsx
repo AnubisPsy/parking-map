@@ -1,10 +1,10 @@
 import { useId, useMemo, useState } from 'react';
 import { Download, ExternalLink, MapPin } from 'lucide-react';
 import { exportTracksToExcel } from '../../lib/exportTracks';
-import { formatSpan, plural } from '../../lib/format';
+import { formatDate, formatMinutes, formatSpan, plural } from '../../lib/format';
 import { localDateKey } from '../../lib/parkingGroups';
 import {
-  formatClock, formatDate, formatKm, formatMinutes, googleMapsUrl,
+  formatClock, formatKm, googleMapsUrl,
 } from '../../lib/trackSummary';
 import { showToast } from '../../lib/toast';
 import { StatTile } from '../report/parts';

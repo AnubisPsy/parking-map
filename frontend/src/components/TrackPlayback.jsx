@@ -5,6 +5,7 @@ import {
   Play, Pause, SkipBack, SkipForward, StepBack, StepForward,
   ChevronsLeft, ChevronsRight, Crosshair, Minimize2, Route, LocateFixed,
 } from 'lucide-react';
+import { formatMinutes, formatTime } from '../lib/format';
 
 const SPEEDS = [1, 10, 30, 60, 120, 300, 600];
 
@@ -43,18 +44,14 @@ function positionAt(track, ms) {
   return { lat: a.lat + (b.lat - a.lat) * f, lng: a.lng + (b.lng - a.lng) * f, idx: lo };
 }
 
-function fmtDur(minutes) {
-  const h = Math.floor(minutes / 60), m = Math.round(minutes % 60);
-  if (h === 0) return `${m}min`;
-  return m === 0 ? `${h}h` : `${h}h ${m}min`;
-}
+const fmtDur = (minutes) => formatMinutes(Math.round(minutes));
 
 function fmtClock(ms) {
   return new Date(ms).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
 }
 
 function fmtDay(ms) {
-  return new Date(ms).toLocaleDateString('es-MX', { weekday: 'short', day: '2-digit', month: 'short' });
+  return new Date(ms).toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
 function trackStatus(track, ms) {
@@ -413,8 +410,8 @@ export function PlaybackPanel({ tracks, playback, followId, setFollowId, showRou
         className="player-range"
       />
       <div className="row-between muted" style={{ fontSize: 11, marginBottom: 6 }}>
-        <span>{fmtDay(range.min)} {fmtClock(range.min)}</span>
-        <span>{fmtDay(range.max)} {fmtClock(range.max)}</span>
+        <span>{fmtDay(range.min)} {formatTime(range.min)}</span>
+        <span>{fmtDay(range.max)} {formatTime(range.max)}</span>
       </div>
 
       <div className="player-controls">

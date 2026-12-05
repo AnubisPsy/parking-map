@@ -4,6 +4,7 @@ import { Check, AlertTriangle, Loader2 } from 'lucide-react';
 import DropZone from './ui/DropZone';
 import { useCreateReport } from '../api/queries';
 import Modal from './ui/Modal';
+import { formatDayRange } from '../lib/format';
 
 const BRANCH_MAP = {
   CAR: 'CARACAS', DXN: 'DIXON', MLL: 'MUELLE',
@@ -108,17 +109,7 @@ async function parseInfractionFile(file) {
 }
 
 function suggestLabel(filename, dateFrom, dateTo) {
-  const fmt = (iso) => {
-    if (!iso) return '';
-    const [, m, d] = iso.split('-');
-    const months = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-    return `${parseInt(d)} ${months[parseInt(m)-1]}`;
-  };
-  if (dateFrom) {
-    const year = dateFrom.split('-')[0];
-    if (dateFrom === dateTo) return `Infracciones ${fmt(dateFrom)} ${year}`;
-    return `Infracciones ${fmt(dateFrom)} – ${fmt(dateTo)} ${year}`;
-  }
+  if (dateFrom) return `Infracciones ${formatDayRange(dateFrom, dateTo)}`;
   return filename.replace(/\.(xlsx?|xlsm)$/i, '');
 }
 

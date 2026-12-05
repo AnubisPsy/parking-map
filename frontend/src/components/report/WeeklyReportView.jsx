@@ -1,6 +1,6 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { AlertTriangle, Clock, Timer, Zap } from 'lucide-react';
-import { formatDay } from '../../lib/format';
+import { formatDayRange } from '../../lib/format';
 import { countBy, countByDay, DAY_ORDER } from '../../lib/reportStats';
 import { useInView } from '../../hooks/useInView';
 import DataTable from '../ui/DataTable';
@@ -46,7 +46,7 @@ export default function WeeklyReportView({ report, backTo, expiresAt, actions })
     <div className="page">
       <ReportHeader
         title={report.week_label || report.label}
-        subtitle={`Reporte semanal · ${formatDay(report.date_from)} — ${formatDay(report.date_to)}`}
+        subtitle={`Reporte semanal · ${formatDayRange(report.date_from, report.date_to)}`}
         backTo={backTo}
         expiresAt={expiresAt}
       >

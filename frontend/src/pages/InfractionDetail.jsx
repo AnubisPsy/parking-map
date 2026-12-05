@@ -1,6 +1,6 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { AlertOctagon, Gauge, Share2, Truck, TriangleAlert, X } from 'lucide-react';
-import { formatDay } from '../lib/format';
+import { formatDayRange, formatDayShort as dayShort } from '../lib/format';
 import { countBy } from '../lib/reportStats';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { ColumnChart } from '../components/report/charts';
@@ -23,7 +23,7 @@ export default function InfractionDetail({ report, id, expiresAt, shared = false
     const dated = infractions.filter((i) => i.date);
     return countBy(dated, 'date', 'date')
       .sort((a, b) => a.date.localeCompare(b.date))
-      .map((d) => ({ date: d.date.slice(5).replace('-', '/'), count: d.count }));
+      .map((d) => ({ date: dayShort(d.date), count: d.count }));
   }, [infractions]);
   const byVehicle = useMemo(() => {
     const labelled = infractions.map((i) => ({
@@ -43,7 +43,7 @@ export default function InfractionDetail({ report, id, expiresAt, shared = false
     <div className="page">
       <ReportHeader
         title={report.label || report.week_label}
-        subtitle={`Infracciones · ${formatDay(report.date_from)} — ${formatDay(report.date_to)}`}
+        subtitle={`Reporte de infracciones · ${formatDayRange(report.date_from, report.date_to)}`}
         backTo={shared ? undefined : '/reports'}
         expiresAt={expiresAt}
       >

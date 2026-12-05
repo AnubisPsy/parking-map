@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useDeleteShares, useShares } from '../api/queries';
 import { Copy, Check, ExternalLink, Trash2, Link2, Clock, CheckCircle2, MinusCircle } from 'lucide-react';
 import { copyToClipboard } from '../lib/clipboard';
-import { formatDateTime, plural } from '../lib/format';
+import { formatDateTime, formatMinutes, plural } from '../lib/format';
 import { useConfirm } from './ConfirmModal';
 import Modal from './ui/Modal';
 import { ListSkeleton } from './ui/Skeleton';
@@ -20,13 +20,7 @@ function useNow(intervalMs = 30_000) {
 function getTimeLeft(expiresAt, now) {
   const diff = new Date(expiresAt) - now;
   if (diff <= 0) return null;
-  const totalMin = Math.floor(diff / 60000);
-  const days = Math.floor(totalMin / 1440);
-  const hours = Math.floor((totalMin % 1440) / 60);
-  const mins = totalMin % 60;
-  if (days > 0) return `${days}d ${hours}h`;
-  if (hours > 0) return `${hours}h ${mins}min`;
-  return `${mins}min`;
+  return formatMinutes(Math.max(1, Math.floor(diff / 60000)));
 }
 
 function getProgress(createdAt, expiresAt, now) {

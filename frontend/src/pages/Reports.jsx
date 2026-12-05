@@ -2,7 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertOctagon, BarChart2, Plus, Trash2 } from 'lucide-react';
 import { useDeleteReport, useReports } from '../api/queries';
-import { formatDay } from '../lib/format';
+import { formatDayRange } from '../lib/format';
 import { useConfirm } from '../components/ConfirmModal';
 import AppHeader from '../components/ui/AppHeader';
 import { Skeleton } from '../components/ui/Skeleton';
@@ -112,7 +112,7 @@ function ReportCard({ report: r, onDelete }) {
         </span>
         <span style={{ minWidth: 0 }}>
           <span className="report-name" style={{ display: 'block' }}>{label}</span>
-          <span className="report-meta">{formatDay(r.date_from)} — {formatDay(r.date_to)}</span>
+          <span className="report-meta">{formatDayRange(r.date_from, r.date_to)}</span>
         </span>
       </Link>
 

@@ -109,23 +109,12 @@ export function formatClock(date) {
   return date.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false });
 }
 
+// Fecha numérica para el Excel (la pantalla usa formatDate de ./format)
 export function formatDate(date) {
   return date.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
-export function formatMinutes(minutes) {
-  if (!minutes) return '0 min';
-  // Recorridos de varios días: "15 d 2 h" se lee mejor que "362 h 35 min"
-  if (minutes >= 24 * 60) {
-    const hours = Math.round(minutes / 60);
-    const d = Math.floor(hours / 24);
-    const h = hours % 24;
-    return h === 0 ? `${d} d` : `${d} d ${h} h`;
-  }
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  if (h === 0) return `${m} min`;
-  return m === 0 ? `${h} h` : `${h} h ${m} min`;
-}
+// Excel y pantalla usan las mismas duraciones
+export { formatMinutes } from './format';
 
 export const formatKm = (km) => `${km.toLocaleString('es-MX', { maximumFractionDigits: 1, minimumFractionDigits: 1 })} km`;

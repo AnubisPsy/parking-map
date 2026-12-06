@@ -111,6 +111,7 @@ export function parseTrackWorkbook(wb) {
   const rastroName = wb.SheetNames.find(n => /rastr/i.test(n));
   if (!rastroName) throw new Error('No se encontró la hoja "Rastro"');
   const stopsName = wb.SheetNames.find(n => /estacion/i.test(n));
+  if (!stopsName) throw new Error('No se encontró la hoja "Estacionamientos"');
 
   let unit = null;
   const points = [];
@@ -131,11 +132,9 @@ export function parseTrackWorkbook(wb) {
   if (!unit.unit_id) throw new Error('No se pudo identificar la unidad (columna "No.")');
   points.sort((a, b) => new Date(a.t) - new Date(b.t));
 
-  const stops = stopsName
-    ? readSheetRows(wb.Sheets[stopsName])
-        .map(parseParkingRow)
-        .filter(s => s.latitude != null && s.longitude != null)
-    : [];
+  const stops = readSheetRows(wb.Sheets[stopsName])
+    .map(parseParkingRow)
+    .filter(s => s.latitude != null && s.longitude != null);
 
   return { ...unit, points, stops };
 }

@@ -36,7 +36,7 @@ export default function TrackImportModal({ onImported, onClose }) {
         const data = parseTrackWorkbook(await readWorkbook(file));
         return { fileName: file.name, data };
       } catch (err) {
-        return { fileName: file.name, error: explainError(err, 'No se pudo leer: revisa que sea el Excel de rastreo del GPS.').message };
+        return { fileName: file.name, error: explainError(err, 'No se pudo leer: revisa que sea el Excel del GPS con las hojas Rastro y Estacionamientos.').message };
       }
     }));
     setFiles(prev => [...prev, ...parsed]);
@@ -53,6 +53,7 @@ export default function TrackImportModal({ onImported, onClose }) {
   }
 
   const valid = files.filter(f => f.data);
+  const stopCount = valid.reduce((n, f) => n + f.data.stops.length, 0);
 
   async function handleImport() {
     setPhase('importing');
@@ -80,7 +81,7 @@ export default function TrackImportModal({ onImported, onClose }) {
         <div className="row">
           <button onClick={onClose} className="btn btn-secondary">Cancelar</button>
           <button onClick={handleImport} className="btn btn-primary" disabled={!valid.length}>
-            Importar {valid.length} {plural(valid.length, 'recorrido')}
+            Importar {valid.length} {plural(valid.length, 'recorrido')} · {stopCount} {plural(stopCount, 'parada')}
           </button>
         </div>
       </>
@@ -90,8 +91,8 @@ export default function TrackImportModal({ onImported, onClose }) {
 
   return (
     <Modal
-      title="Importar rastreo GPS"
-      description="Recorridos con sus paradas, desde uno o varios archivos Excel."
+      title="Importar Excel del GPS"
+      description="Cada archivo trae el recorrido y sus paradas. Puedes elegir varios."
       size={phase === 'pick' ? 'md' : 'lg'}
       onClose={onClose}
       footer={footer}
@@ -111,7 +112,7 @@ export default function TrackImportModal({ onImported, onClose }) {
       {phase === 'pick' && (
         <DropZone
           title="Arrastra los archivos aquí o haz clic para elegirlos"
-          hint="Hojas requeridas: Rastro y Estacionamientos"
+          hint="Hojas: Rastro (recorrido) y Estacionamientos (paradas)"
           onPick={() => inputRef.current?.click()}
           onDropFiles={addFiles}
         />
@@ -155,7 +156,7 @@ export default function TrackImportModal({ onImported, onClose }) {
             </table>
           </div>
           <p className="small muted">
-            Un recorrido ya importado (misma unidad y horas) se reemplaza junto con sus estacionamientos.
+            Un recorrido ya importado (misma unidad y horas) se reemplaza junto con sus paradas.
           </p>
         </div>
       )}
@@ -177,7 +178,7 @@ export default function TrackImportModal({ onImported, onClose }) {
               <span className="truncate" style={{ flex: 1 }}>{r.fileName}</span>
               <span style={{ color: r.ok ? 'var(--ink-3)' : 'var(--danger)', flexShrink: 0 }}>
                 {r.ok
-                  ? `${r.res.track.points.length} puntos · ${r.res.parkings.length} paradas${r.replaced ? ' (reemplazado)' : ''}`
+                  ? `${r.res.track.points.length} puntos · ${r.res.parkings.length} ${plural(r.res.parkings.length, 'parada')}${r.replaced ? ' (reemplazado)' : ''}`
                   : r.error}
               </span>
             </div>

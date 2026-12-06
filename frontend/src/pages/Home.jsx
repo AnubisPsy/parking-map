@@ -34,7 +34,6 @@ const mapViewModule = import('../components/MapView');
 const MapView = lazy(() => mapViewModule);
 const ParkingForm = lazy(() => import('../components/ParkingForm'));
 const ShareLinkModal = lazy(() => import('../components/ShareLinkModal'));
-const ImportModal = lazy(() => import('../components/ImportModal'));
 const TrackImportModal = lazy(() => import('../components/TrackImportModal'));
 const SharesListModal = lazy(() => import('../components/SharesListModal'));
 
@@ -218,8 +217,7 @@ export default function Home() {
           hideLabelOnSmall
           buttonClass="btn btn-primary"
           items={[
-            { label: 'Importar estacionamientos', description: 'Desde un Excel del GPS', icon: FileSpreadsheet, onSelect: () => setModal('import') },
-            { label: 'Importar rastreo GPS', description: 'Recorridos con sus paradas', icon: Route, onSelect: () => setModal('tracks') },
+            { label: 'Importar Excel', description: 'Recorrido y paradas del GPS', icon: FileSpreadsheet, onSelect: () => setModal('import') },
             { label: 'Nuevo registro', description: 'Agregar uno manualmente', icon: PencilLine, onSelect: () => setModal('form') },
           ]}
         />
@@ -353,9 +351,6 @@ export default function Home() {
           />
         )}
         {modal === 'import' && (
-          <ImportModal onImported={(created) => setHighlightId(created[0]?.id ?? null)} onClose={closeModal} />
-        )}
-        {modal === 'tracks' && (
           <TrackImportModal onImported={handleTracksImported} onClose={closeModal} />
         )}
         {modal === 'shares' && <SharesListModal onClose={closeModal} />}

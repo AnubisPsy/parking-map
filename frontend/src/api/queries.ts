@@ -213,16 +213,6 @@ export function useCreateParking() {
   });
 }
 
-export function useImportParkings() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: api.createParkingsBulk,
-    onSuccess: ({ created }) => {
-      client.setQueryData<Parking[]>(keys.parkings, (prev) => [...created, ...(prev ?? [])]);
-    },
-  });
-}
-
 // Actualiza la caché con los recorridos ya guardados, sustituyendo los reemplazados
 export function useApplyImportedTracks() {
   const client = useQueryClient();

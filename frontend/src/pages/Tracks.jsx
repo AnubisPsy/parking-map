@@ -1,6 +1,6 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Download, Route, Share2 } from 'lucide-react';
+import { Download, FileSpreadsheet, Route, Share2 } from 'lucide-react';
 import { useApplyImportedTracks, useParkings, useTracks } from '../api/queries';
 import { buildUnitColors, NEUTRAL } from '../lib/colors';
 import { plural } from '../lib/format';
@@ -96,7 +96,7 @@ export default function Tracks() {
               style={{ padding: '60px 20px' }}
               action={(
                 <button onClick={() => setShowImport(true)} className="btn btn-primary">
-                  <Route size={15} /> Importar rastreo GPS
+                  <FileSpreadsheet size={15} /> Importar Excel
                 </button>
               )}
             />

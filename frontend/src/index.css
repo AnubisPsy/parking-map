@@ -684,6 +684,11 @@ select.input { cursor: pointer; }
 .player-unit { display: flex; align-items: center; gap: 8px; font-size: 12px; }
 .player-range { width: 100%; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .player-timeline { position: relative; height: 8px; margin-bottom: 2px; }
+.player-day-tick { position: absolute; top: -2px; bottom: -2px; pointer-events: none; width: 1px; background: var(--border-strong, var(--ink-3)); opacity: 0.6; }
+.player-days { position: relative; height: 14px; margin-top: 2px; font-size: 11px; color: var(--ink-2); font-weight: 600; }
+.player-days > span { position: absolute; top: 0; white-space: nowrap; padding-left: 4px; }
+.player-days > span[data-align='center'] { transform: translateX(-50%); padding-left: 0; }
+.player-days > span[data-align='end'] { transform: translateX(-100%); padding: 0 4px 0 0; }
 .player-stop { position: absolute; top: 2px; height: 4px; border-radius: 2px; opacity: 0.7; padding: 0; }
 .player-controls { display: flex; align-items: center; gap: 2px; }
 .player-play { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin: 0 4px; background: var(--accent); color: white; border-radius: 50%; flex-shrink: 0; }

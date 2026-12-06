@@ -58,9 +58,22 @@ function fmtDay(ms) {
   return `${weekday} ${formatDayShort(localDateKey(ms))}`;
 }
 
+// Medianoches entre dos instantes: dónde empieza cada día en la línea de tiempo
+function dayStarts(min, max) {
+  const out = [];
+  const d = new Date(min);
+  d.setHours(24, 0, 0, 0);
+  while (d.getTime() < max) {
+    out.push(d.getTime());
+    d.setDate(d.getDate() + 1);
+  }
+  return out;
+}
+
 function trackStatus(track, ms) {
   if (ms < track.startMs) return { text: 'Sin iniciar', moving: false };
-  if (ms > track.endMs) return { text: 'Fin del recorrido', moving: false };
+  // El reproductor abre al final para mostrar la ruta completa: se dice, no "Detenido"
+  if (ms >= track.endMs) return { text: 'Fin del recorrido', moving: false };
   const stop = track.stops.find(s => ms >= s.ms && ms <= s.endMs);
   if (stop) return { text: `Estacionado · ${fmtDur(stop.duration)}`, moving: false, parked: true };
   const { idx } = positionAt(track, ms);
@@ -372,6 +385,9 @@ export function PlaybackPanel({ tracks, playback, followId, setFollowId, showRou
 
   if (!range || time == null) return null;
   const span = Math.max(1, range.max - range.min);
+  const days = dayStarts(range.min, range.max);
+  const pct = (ms) => ((ms - range.min) / span) * 100;
+  const atEnd = !playing && time >= range.max - 1000;
 
   if (minimized) {
     return (
@@ -430,6 +446,7 @@ export function PlaybackPanel({ tracks, playback, followId, setFollowId, showRou
       {/* Línea de tiempo con las paradas marcadas. Atajo solo para ratón:
           con teclado se llega con "Parada anterior" y "Parada siguiente". */}
       <div className="player-timeline">
+        {days.map(ms => <span key={ms} className="player-day-tick" style={{ left: `${pct(ms)}%` }} aria-hidden="true" />)}
         {tracks.flatMap(t => t.stops.map((s, i) => (
           <button
             key={`${t.id}-${i}`}
@@ -457,6 +474,16 @@ export function PlaybackPanel({ tracks, playback, followId, setFollowId, showRou
         aria-valuetext={`${fmtDay(time)} ${fmtClock(time)}`}
         className="player-range"
       />
+      {days.length > 0 && days.length <= 7 && (
+        // Dónde empieza cada día, para ubicarse en recorridos de varios días
+        <div className="player-days" aria-hidden="true">
+          {days.map(ms => {
+            const p = pct(ms);
+            const align = p < 8 ? 'start' : p > 92 ? 'end' : 'center';
+            return <span key={ms} data-align={align} style={{ left: `${p}%` }}>{fmtDay(ms)}</span>;
+          })}
+        </div>
+      )}
       <div className="row-between muted" style={{ fontSize: 11, marginBottom: 6 }}>
         <span>{fmtDay(range.min)}, {formatTime(range.min)}</span>
         <span>{fmtDay(range.max)}, {formatTime(range.max)}</span>
@@ -466,7 +493,7 @@ export function PlaybackPanel({ tracks, playback, followId, setFollowId, showRou
         <button onClick={() => { setPlaying(false); seek(range.min); }} className="icon-btn" title="Ir al inicio" aria-label="Ir al inicio"><SkipBack size={15} /></button>
         <button onClick={() => jump(stopTimes, -1)} className="icon-btn" title="Parada anterior (Mayús+←)" aria-label="Parada anterior" aria-keyshortcuts="Shift+ArrowLeft" disabled={!stopTimes.length}><ChevronsLeft size={16} /></button>
         <button onClick={() => jump(pointTimes, -1)} className="icon-btn" title="Punto anterior (←)" aria-label="Punto anterior" aria-keyshortcuts="ArrowLeft"><StepBack size={15} /></button>
-        <button onClick={togglePlay} className="player-play" title={playing ? 'Pausar (Espacio)' : 'Reproducir (Espacio)'} aria-label={playing ? 'Pausar' : 'Reproducir'} aria-keyshortcuts="Space">
+        <button onClick={togglePlay} className="player-play" title={playing ? 'Pausar (Espacio)' : atEnd ? 'Reproducir desde el inicio (Espacio)' : 'Reproducir (Espacio)'} aria-label={playing ? 'Pausar' : 'Reproducir'} aria-keyshortcuts="Space">
           {playing ? <Pause size={17} /> : <Play size={17} />}
         </button>
         <button onClick={() => jump(pointTimes, 1)} className="icon-btn" title="Punto siguiente (→)" aria-label="Punto siguiente" aria-keyshortcuts="ArrowRight"><StepForward size={15} /></button>

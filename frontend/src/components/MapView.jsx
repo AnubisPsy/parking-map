@@ -63,7 +63,12 @@ export default function MapView({ parkings: latestParkings, unitColors: latestCo
   const viewKey = useDeferredValue(latestViewKey);
   const [mapType, setMapType] = usePref('mapType', 'hybrid', isMapType);
   const playback = usePlayback(tracks, viewKey);
-  const [followId, setFollowId] = useState(null);
+  // «Seguir» empieza activo con la primera unidad; si se apaga, queda apagado.
+  // 'auto' = nadie lo ha tocado: el mapa empieza a moverse al reproducir o mover la línea de tiempo
+  const [followChoice, setFollowId] = useState('auto');
+  const followId = followChoice === 'auto' || (followChoice && !tracks.some((t) => t.id === followChoice))
+    ? tracks[0]?.id ?? null
+    : followChoice;
   const [showRoute, setShowRoute] = useState(true);
   // Texto estable: la capa de pines solo se actualiza al llegar o salir de una parada,
   // no en cada cuadro de la animación
@@ -107,7 +112,7 @@ export default function MapView({ parkings: latestParkings, unitColors: latestCo
           parkedIds={parkedIds}
           following={followTrack != null}
         />
-        <TrackDynamicLayers tracks={tracks} time={playback.time} followTrack={followTrack} showRoute={showRoute} />
+        <TrackDynamicLayers tracks={tracks} time={playback.time} followTrack={followTrack} waitForMove={followChoice === 'auto'} showRoute={showRoute} />
       </MapContainer>
 
       {tracks.length > 0 && (

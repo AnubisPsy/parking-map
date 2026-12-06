@@ -294,10 +294,16 @@ export function playerInset(map) {
   return Math.max(0, Math.round(container.clientHeight - top));
 }
 
-function FollowVehicle({ track, time }) {
+// waitForMove: seguir activo por defecto no mueve el mapa al abrir el recorrido (se ve la
+// ruta completa); empieza cuando el tiempo avanza, al reproducir o mover la línea de tiempo
+function FollowVehicle({ track, time, waitForMove }) {
   const map = useMap();
+  const startRef = useRef(null);
+  if (startRef.current?.id !== track?.id) startRef.current = { id: track?.id, time, moved: false };
+  if (time !== startRef.current.time) startRef.current.moved = true;
+  const waiting = waitForMove && !startRef.current.moved;
   useEffect(() => {
-    if (!track || time == null) return;
+    if (!track || time == null || waiting) return;
     const { lat, lng } = positionAt(track, time);
     // Centro de la parte visible: encima del reproductor
     const size = map.getSize();
@@ -307,16 +313,16 @@ function FollowVehicle({ track, time }) {
     const offset = map.latLngToContainerPoint([lat, lng]).subtract(target);
     if (Math.abs(offset.x) < 1 && Math.abs(offset.y) < 1) return;
     map.panBy(offset, { animate: false });
-  }, [map, track, time]);
+  }, [map, track, time, waiting]);
   return null;
 }
 
-export function TrackDynamicLayers({ tracks, time, followTrack, showRoute = true }) {
+export function TrackDynamicLayers({ tracks, time, followTrack, waitForMove = false, showRoute = true }) {
   if (time == null) return null;
   return (
     <>
       {tracks.map(t => <Vehicle key={t.id} track={t} time={time} showRoute={showRoute} />)}
-      {followTrack && <FollowVehicle track={followTrack} time={time} />}
+      {followTrack && <FollowVehicle track={followTrack} time={time} waitForMove={waitForMove} />}
     </>
   );
 }

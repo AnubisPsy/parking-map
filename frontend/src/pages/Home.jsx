@@ -49,6 +49,16 @@ function openGroupLabel({ groupBy, groups, filterKey }) {
   return sub ? `${group.label} · ${sub.label}` : group.label;
 }
 
+// ", incluidos 6 que no se ven porque sus recorridos están desmarcados"
+function hiddenNote(hidden) {
+  if (hidden <= 0) return '';
+  return hidden === 1
+    ? ', incluido 1 que no se ve porque su recorrido está desmarcado'
+    : `, incluidos ${hidden} que no se ven porque sus recorridos están desmarcados`;
+}
+
+const willDelete = (n) => (n === 1 ? 'Se eliminará el único registro' : `Se eliminarán los ${n} registros`);
+
 export default function Home() {
   const parkingsQuery = useParkings();
   const tracksQuery = useTracks();
@@ -107,9 +117,11 @@ export default function Home() {
   }
 
   async function handleDeleteGroup(group) {
+    // Se borran todos los de la unidad, también los que no se ven por estar en recorridos desmarcados
+    const total = parkings.filter((p) => p.unit_id === group.unitId).length;
     const ok = await confirm({
-      title: `¿Eliminar "${group.label}"?`,
-      message: `Se eliminarán los ${group.count} ${plural(group.count, 'registro')}. Esta acción no se puede deshacer.`,
+      title: `¿Eliminar los registros de ${group.label}?`,
+      message: `${willDelete(total)}${hiddenNote(total - group.count)}. Los recorridos se conservan. Esta acción no se puede deshacer.`,
     });
     if (!ok) return;
     filters.resetSelection();
@@ -117,9 +129,10 @@ export default function Home() {
   }
 
   async function handleDeleteAll() {
+    const unitCount = new Set(parkings.map((p) => p.unit_id)).size;
     const ok = await confirm({
       title: '¿Eliminar todos los registros?',
-      message: `Se eliminarán los ${parkings.length} ${plural(parkings.length, 'registro')} de todas las unidades. Esta acción no se puede deshacer.`,
+      message: `${willDelete(parkings.length)} de ${unitCount} ${plural(unitCount, 'unidad', 'unidades')}${hiddenNote(hiddenCount)}. Los recorridos se conservan. Esta acción no se puede deshacer.`,
     });
     if (!ok) return;
     filters.resetSelection();
@@ -195,7 +208,7 @@ export default function Home() {
                   icon={MoreHorizontal}
                   iconOnly
                   buttonClass="icon-btn"
-                  items={[{ label: 'Borrar todos los registros', icon: Trash2, danger: true, onSelect: handleDeleteAll }]}
+                  items={[{ label: 'Eliminar todos los registros', icon: Trash2, danger: true, onSelect: handleDeleteAll }]}
                 />
               )}
             </div>

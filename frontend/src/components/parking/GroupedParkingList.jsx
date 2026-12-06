@@ -77,7 +77,7 @@ export default function GroupedParkingList({ filters, unitColors, totalCount, vi
   const { groups, groupBy, appliedFrom, appliedTo } = filters;
   const scrollRef = useRef(null);
   const hasDateFilter = Boolean(appliedFrom || appliedTo);
-  const places = useMemo(() => knownPlaces(groups.flatMap((g) => g.items)), [groups]);
+  const places = useMemo(() => knownPlaces(groups.flatMap((g) => g.items ?? g.subgroups.flatMap((sg) => sg.items))), [groups]);
 
   const rows = useMemo(
     () => buildRows({ groups, groupBy, filters, unitColors, visibleCount, hasDateFilter, places }),

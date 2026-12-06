@@ -8,6 +8,7 @@ import { shareUrl } from '../lib/shareUrl';
 import Modal from './ui/Modal';
 import ShareDuration, { DEFAULT_SHARE_MINUTES } from './ui/ShareDuration';
 import { ErrorNotice } from './ui/States';
+import SendLinkButton from './ui/SendLinkButton';
 
 
 
@@ -78,6 +79,7 @@ export default function ShareLinkModal({ view, onClose }) {
             <button onClick={() => window.open(result.url, '_blank')} className="btn btn-secondary">
               <ExternalLink size={14} /> Abrir mapa
             </button>
+            <SendLinkButton url={result.url} title="Mapa de estacionamientos" />
             <button onClick={copy} className="btn btn-primary" data-autofocus>
               {copied ? <><Check size={14} /> Copiado</> : <><Copy size={14} /> Copiar enlace</>}
             </button>

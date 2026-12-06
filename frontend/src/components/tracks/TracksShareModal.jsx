@@ -6,6 +6,7 @@ import { formatDateTime, formatSpan, plural } from '../../lib/format';
 import Modal from '../ui/Modal';
 import ShareDuration, { DEFAULT_SHARE_MINUTES } from '../ui/ShareDuration';
 import { ErrorNotice } from '../ui/States';
+import SendLinkButton from '../ui/SendLinkButton';
 
 // Enlace de solo lectura al reporte de recorridos: resumen, paradas y exportación a Excel
 export default function TracksShareModal({ selected, summaries, onClose }) {
@@ -39,6 +40,7 @@ export default function TracksShareModal({ selected, summaries, onClose }) {
             <button onClick={() => window.open(result.url, '_blank')} className="btn btn-secondary">
               <ExternalLink size={14} /> Abrir reporte
             </button>
+            <SendLinkButton url={result.url} title="Reporte de recorridos" />
             <button onClick={handleCopy} className="btn btn-primary" data-autofocus>
               {copied ? <><Check size={14} /> Copiado</> : <><Copy size={14} /> Copiar enlace</>}
             </button>

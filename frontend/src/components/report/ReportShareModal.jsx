@@ -5,6 +5,7 @@ import { copyToClipboard } from '../../lib/clipboard';
 import Modal from '../ui/Modal';
 import ShareDuration, { DEFAULT_SHARE_MINUTES } from '../ui/ShareDuration';
 import { ErrorNotice } from '../ui/States';
+import SendLinkButton from '../ui/SendLinkButton';
 
 export default function ReportShareModal({ reportId, title, onClose }) {
   const [mins, setMins] = useState(DEFAULT_SHARE_MINUTES);
@@ -31,9 +32,12 @@ export default function ReportShareModal({ reportId, title, onClose }) {
         title="Enlace listo"
         onClose={onClose}
         footer={(
-          <button onClick={handleCopy} className="btn btn-primary" data-autofocus>
-            {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Copiado' : 'Copiar'}
-          </button>
+          <>
+            <SendLinkButton url={link} title={title} />
+            <button onClick={handleCopy} className="btn btn-primary" data-autofocus>
+              {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Copiado' : 'Copiar enlace'}
+            </button>
+          </>
         )}
       >
         <div className="stack" style={{ gap: 10 }}>

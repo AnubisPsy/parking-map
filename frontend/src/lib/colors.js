@@ -1,8 +1,9 @@
 // Paleta categórica validada para daltonismo: el orden es parte de la validación.
+// El octavo color es marrón y no rojo: el rojo queda reservado para «estacionado» en el mapa.
 // La identidad nunca depende solo del color: siempre va acompañada del nombre.
 export const PALETTE = [
   '#2a78d6', '#eb6834', '#1baf7a', '#eda100',
-  '#e87ba4', '#008300', '#6250d6', '#e34948',
+  '#e87ba4', '#008300', '#6250d6', '#8f5a2e',
 ];
 
 export const NEUTRAL = '#8a8983';

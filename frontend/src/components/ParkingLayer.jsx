@@ -23,23 +23,29 @@ function getPinIcon(color, highlighted, parked = false) {
   return pinIcons.get(key);
 }
 
-// Pin blanco con borde del color de la unidad, para distinguirlo de las líneas de
-// ruta (que usan el mismo color en sólido). Seleccionado: relleno ámbar.
-// Con la unidad estacionada ahí durante la reproducción: rojo con la P en blanco.
+const PIN_PATH = 'M14 0C6.268 0 0 6.268 0 14c0 9.9 12.43 21.49 12.96 22.01a1.4 1.4 0 002.08 0C15.57 35.49 28 23.9 28 14 28 6.268 21.732 0 14 0z';
+
+// El pin va relleno del color de la unidad, con la P en un disco blanco que se lee
+// sobre cualquier color. El estado no cambia el color de la unidad:
+// seleccionado es más grande y con anillo oscuro; estacionado durante la
+// reproducción lleva el disco rojo (el rojo no está en la paleta de unidades).
 function createPinIcon(color, highlighted, parked) {
-  const fill = highlighted ? '#f59e0b' : parked ? PARKED : 'white';
-  const stroke = highlighted ? '#8a5300' : parked ? '#8f1a12' : color;
-  const svg = `<svg width="28" height="36" viewBox="-1.5 -1.5 31 39" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <path d="M14 0C6.268 0 0 6.268 0 14c0 9.9 12.43 21.49 12.96 22.01a1.4 1.4 0 002.08 0C15.57 35.49 28 23.9 28 14 28 6.268 21.732 0 14 0z"
-      fill="${fill}" stroke="${stroke}" stroke-width="3"/>
-    <text x="14" y="19.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="${parked && !highlighted ? 'white' : '#1a1a18'}">P</text>
+  const scale = highlighted ? 1.25 : 1;
+  const [w, h] = [Math.round(31 * scale), Math.round(38 * scale)];
+  const ring = highlighted
+    ? `<path d="${PIN_PATH}" fill="none" stroke="white" stroke-width="6"/><path d="${PIN_PATH}" fill="${color}" stroke="#1a1a18" stroke-width="2.5"/>`
+    : `<path d="${PIN_PATH}" fill="${color}" stroke="white" stroke-width="2"/>`;
+  const svg = `<svg width="${w}" height="${h}" viewBox="-3 -3 34 42" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    ${ring}
+    <circle cx="14" cy="14" r="8.5" fill="${parked ? PARKED : 'white'}"/>
+    <text x="14" y="18.6" text-anchor="middle" font-family="Arial, sans-serif" font-size="12.5" font-weight="700" fill="${parked ? 'white' : '#1a1a18'}">P</text>
   </svg>`;
   return L.divIcon({
     html: svg,
-    className: '',
-    iconSize: [28, 36],
-    iconAnchor: [14, 36],
-    popupAnchor: [0, -38],
+    className: `pin${highlighted ? ' pin-selected' : ''}${parked ? ' pin-parked' : ''}`,
+    iconSize: [w, h],
+    iconAnchor: [w / 2, Math.round((h * 39) / 42)], // la punta del pin (y = 36 en el viewBox)
+    popupAnchor: [0, -h],
   });
 }
 
@@ -185,7 +191,7 @@ function ParkingPopup({ parking: p, place, color, autoPan, onClose }) {
   // el popup, y al abrirse mueve el mapa hacia él: peleaba con el seguimiento.
   const position = useMemo(() => [p.latitude, p.longitude], [p.latitude, p.longitude]);
   return (
-    <Popup position={position} offset={[0, -31]} autoPan={autoPan} eventHandlers={{ remove: onClose }}>
+    <Popup position={position} offset={[0, -46]} autoPan={autoPan} eventHandlers={{ remove: onClose }}>
       <div className="popup-head">
         <span className="dot" style={{ background: color }} />
         <span>{p.unit_name || p.unit_id}</span>

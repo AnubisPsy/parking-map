@@ -138,7 +138,7 @@ function StopsTable({ summary: s }) {
             <th scope="col">Salida</th>
             <th scope="col">Tiempo detenido</th>
             <th scope="col">Traslado previo <InfoTip term="Traslado previo">{TERMS.travel}</InfoTip></th>
-            <th scope="col">Sucursal</th>
+            <th scope="col">Lugar</th>
             <th scope="col">Ubicación</th>
           </tr>
         </thead>
@@ -160,7 +160,7 @@ function StopsTable({ summary: s }) {
               </td>
               <td data-label="Tiempo detenido"><strong>{formatMinutes(stop.minutes)}</strong></td>
               <td className="muted" data-label="Traslado previo">{formatMinutes(stop.travelMinutes)}</td>
-              <td data-label="Sucursal">{stop.address || '—'}</td>
+              <td data-label="Lugar" className={stop.address ? undefined : 'muted'}>{stop.place || '—'}</td>
               <td data-label="Ubicación">
                 <span className="row" style={{ gap: 2 }}>
                   <button
@@ -175,7 +175,7 @@ function StopsTable({ summary: s }) {
                     onKeyDown={(e) => { if (e.key === 'Escape') close(); }}
                   >
                     <MapPin size={13} />
-                    {stop.latitude.toFixed(5)}, {stop.longitude.toFixed(5)}
+                    <span className="coords">{stop.latitude.toFixed(5)}, {stop.longitude.toFixed(5)}</span>
                   </button>
                   <a
                     href={googleMapsUrl(stop.latitude, stop.longitude)}

@@ -5,11 +5,12 @@ import RowDelete from '../ui/RowDelete';
 import { ALL_LABEL, filterByDateRange } from '../../lib/parkingGroups';
 import { NEUTRAL } from '../../lib/colors';
 import { formatDateTime, formatDuration } from '../../lib/format';
+import { knownPlaces, placeLabel } from '../../lib/places';
 
 const ROW_ESTIMATE = { item: 54, default: 38 };
 
 // Aplana el acordeón en filas para poder virtualizarlo
-function buildRows({ groups, groupBy, filters, unitColors, visibleCount, hasDateFilter }) {
+function buildRows({ groups, groupBy, filters, unitColors, visibleCount, hasDateFilter, places }) {
   const { filterKey, expandedGroups, expandedSubgroups, appliedFrom, appliedTo } = filters;
   const rows = [{ kind: 'all', key: 'all' }];
 
@@ -33,7 +34,8 @@ function buildRows({ groups, groupBy, filters, unitColors, visibleCount, hasDate
           color: unitColors[parking.unit_id] || NEUTRAL,
           showUnit: groupBy !== 'unit',
           showDate: groupBy !== 'date',
-          showAddress: groupBy !== 'address',
+          // Agrupado por sucursal, el grupo ya la dice; si no tiene, se ubica por la más cercana
+          place: groupBy !== 'address' || !parking.address ? placeLabel(parking, places) : null,
         });
       });
       return;
@@ -60,7 +62,7 @@ function buildRows({ groups, groupBy, filters, unitColors, visibleCount, hasDate
       sub.items.forEach((parking, index) => {
         rows.push({
           kind: 'item', key: `${sub.key}-${parking.id}`, parking, index, level: 2,
-          color: sub.color, showUnit: false, showDate: true, showAddress: true,
+          color: sub.color, showUnit: false, showDate: true, place: placeLabel(parking, places),
         });
       });
     });
@@ -75,11 +77,12 @@ export default function GroupedParkingList({ filters, unitColors, totalCount, vi
   const { groups, groupBy, appliedFrom, appliedTo } = filters;
   const scrollRef = useRef(null);
   const hasDateFilter = Boolean(appliedFrom || appliedTo);
+  const places = useMemo(() => knownPlaces(groups.flatMap((g) => g.items)), [groups]);
 
   const rows = useMemo(
-    () => buildRows({ groups, groupBy, filters, unitColors, visibleCount, hasDateFilter }),
+    () => buildRows({ groups, groupBy, filters, unitColors, visibleCount, hasDateFilter, places }),
     // `filters` es un objeto nuevo en cada render; aquí solo importan estos campos
-    [groups, groupBy, filters.filterKey, filters.expandedGroups, filters.expandedSubgroups,
+    [groups, places, groupBy, filters.filterKey, filters.expandedGroups, filters.expandedSubgroups,
       appliedFrom, appliedTo, unitColors, visibleCount, hasDateFilter],
   );
 
@@ -181,9 +184,9 @@ function GroupRow({ row, showDot, onToggle, onDelete }) {
 }
 
 function ParkingItem({ row, highlighted, onSelect, onDelete }) {
-  const { parking: p, index, color, showUnit, showDate, showAddress } = row;
+  const { parking: p, index, color, showUnit, showDate, place } = row;
   const duration = formatDuration(p.parking_duration);
-  const details = [showDate && p.parking_start ? formatDateTime(p.parking_start) : null, showAddress ? p.address : null]
+  const details = [showDate && p.parking_start ? formatDateTime(p.parking_start) : null, place]
     .filter(Boolean)
     .join(' · ');
 

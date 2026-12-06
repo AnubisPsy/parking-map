@@ -6,6 +6,7 @@ import 'leaflet.markercluster/dist/MarkerCluster.css';
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 import { NEUTRAL } from '../lib/colors';
 import { formatDateTime, formatDuration } from '../lib/format';
+import { knownPlaces, placeLabel } from '../lib/places';
 
 // Por debajo de este número cada parada se ve como su propio pin
 const CLUSTER_MIN_MARKERS = 200;
@@ -168,6 +169,7 @@ function ParkingLayer({ parkings, unitColors, highlightId, onMarkerClick, parked
     <ParkingPopup
       key={`${popupParking.id}-${following}`}
       parking={popupParking}
+      place={placeLabel(popupParking, knownPlaces(parkings))}
       autoPan={!following}
       color={unitColors[popupParking.unit_id] || NEUTRAL}
       onClose={() => {
@@ -178,7 +180,7 @@ function ParkingLayer({ parkings, unitColors, highlightId, onMarkerClick, parked
   );
 }
 
-function ParkingPopup({ parking: p, color, autoPan, onClose }) {
+function ParkingPopup({ parking: p, place, color, autoPan, onClose }) {
   // Una posición nueva en cada render hace que react-leaflet cierre y vuelva a abrir
   // el popup, y al abrirse mueve el mapa hacia él: peleaba con el seguimiento.
   const position = useMemo(() => [p.latitude, p.longitude], [p.latitude, p.longitude]);
@@ -192,9 +194,9 @@ function ParkingPopup({ parking: p, color, autoPan, onClose }) {
         <Row label="Unidad" value={p.unit_id} />
         <Row label="Tiempo estacionado" value={formatDuration(p.parking_duration) ?? '—'} />
         <Row label="Inicio" value={formatDateTime(p.parking_start)} />
-        {p.address && <Row label="Sucursal" value={p.address} />}
-        <Row label="Coordenadas" value={`${p.latitude.toFixed(5)}, ${p.longitude.toFixed(5)}`} />
+        {place && <Row label={p.address ? 'Sucursal' : 'Lugar'} value={place} />}
         {p.notes && <Row label="Notas" value={p.notes} />}
+        <Row label="Coordenadas" value={<span className="coords">{p.latitude.toFixed(5)}, {p.longitude.toFixed(5)}</span>} />
       </div>
     </Popup>
   );

@@ -1,7 +1,9 @@
 // Condensado de un recorrido GPS: cuánto duró, cuánto recorrió y dónde se detuvo.
 // Lo usan la página de recorridos y la exportación a Excel, para que digan lo mismo.
 
-function distanceKm(a, b) {
+import { knownPlaces, placeLabel } from './places';
+
+export function distanceKm(a, b) {
   const R = 6371;
   const rad = Math.PI / 180;
   const dLat = (b.lat - a.lat) * rad;
@@ -59,6 +61,7 @@ export const googleMapsUrl = (lat, lng) => `https://www.google.com/maps?q=${lat}
 // `parkings` son todos los estacionamientos: las paradas del recorrido son las que se
 // importaron con él (`track_id`).
 export function summarizeTrack(track, parkings) {
+  const places = knownPlaces(parkings);
   const start = new Date(track.start);
   const end = new Date(track.end);
 
@@ -76,6 +79,7 @@ export function summarizeTrack(track, parkings) {
         departure: new Date(arrival.getTime() + minutes * 60000),
         minutes,
         address: p.address,
+        place: placeLabel(p, places),
         latitude: p.latitude,
         longitude: p.longitude,
       };

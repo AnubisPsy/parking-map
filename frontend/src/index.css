@@ -770,6 +770,8 @@ select.input { cursor: pointer; }
   white-space: nowrap;
 }
 .location-btn:hover, .location-btn[aria-describedby] { background: var(--accent-soft); }
+.coords { font-size: 12px; font-variant-numeric: tabular-nums; }
+.popup-row .coords { color: var(--ink-3); font-weight: 400; }
 
 .preview-card { position: fixed; z-index: 2500; width: 296px; overflow: hidden; pointer-events: none; animation: fade-in 0.1s ease-out; }
 .location-preview { position: relative; overflow: hidden; background: #d9d8d2; margin: 8px 8px 0; border-radius: var(--radius-sm); }
@@ -800,7 +802,7 @@ select.input { cursor: pointer; }
   .stops-table td[data-label='Salida'] { margin-left: -4px; }
   .stops-table td[data-label='Salida']::before { content: '– '; }
   .stops-table td[data-label='Traslado previo']::before { content: 'traslado '; }
-  .stops-table td[data-label='Sucursal'] { white-space: normal; }
+  .stops-table td[data-label='Lugar'] { white-space: normal; }
   .stops-table td[data-label='Ubicación'] { display: block; flex-basis: 100%; margin-top: 2px; }
   .stops-table .location-btn { padding: 0 6px 0 0; min-height: 32px; }
 

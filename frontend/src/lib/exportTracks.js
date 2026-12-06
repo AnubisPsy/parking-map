@@ -9,7 +9,7 @@ const SUMMARY_COLUMNS = [
 const STOP_COLUMNS = [
   ['Unidad', 10], ['Placa', 12], ['Fecha', 12], ['Parada', 8], ['Llegada', 9], ['Salida', 9],
   ['Tiempo detenido', 16], ['Minutos detenido', 16], ['Traslado previo', 15],
-  ['Sucursal', 14], ['Latitud', 11], ['Longitud', 11], ['Ubicación', 22],
+  ['Sucursal', 14], ['Lugar', 26], ['Latitud', 11], ['Longitud', 11], ['Ubicación', 22],
 ];
 
 const MAP_LINK_TEXT = 'Ver en Google Maps';
@@ -43,6 +43,7 @@ function stopRows(s) {
     'Minutos detenido': stop.minutes,
     'Traslado previo': formatMinutes(stop.travelMinutes),
     Sucursal: stop.address || '',
+    Lugar: stop.place || '',
     Latitud: stop.latitude,
     Longitud: stop.longitude,
     Ubicación: MAP_LINK_TEXT,

@@ -6,6 +6,7 @@ import { formatDateTime, plural } from '../lib/format';
 import DropZone from './ui/DropZone';
 import { parseTrackWorkbook } from '../utils/excelParse';
 import Modal from './ui/Modal';
+import { explainError } from '../lib/errors';
 
 const fmtTime = formatDateTime;
 
@@ -35,7 +36,7 @@ export default function TrackImportModal({ onImported, onClose }) {
         const data = parseTrackWorkbook(await readWorkbook(file));
         return { fileName: file.name, data };
       } catch (err) {
-        return { fileName: file.name, error: err.message };
+        return { fileName: file.name, error: explainError(err, 'No se pudo leer: revisa que sea el Excel de rastreo del GPS.').message };
       }
     }));
     setFiles(prev => [...prev, ...parsed]);
@@ -61,7 +62,7 @@ export default function TrackImportModal({ onImported, onClose }) {
         const res = await createTrack({ ...f.data, source_file: f.fileName });
         out.push({ fileName: f.fileName, ok: true, replaced: !!res.replaced_track_id, res });
       } catch (err) {
-        out.push({ fileName: f.fileName, ok: false, error: err.message });
+        out.push({ fileName: f.fileName, ok: false, error: explainError(err, 'No se pudo guardar. Intenta de nuevo.').message });
       }
     }
     setResults(out);

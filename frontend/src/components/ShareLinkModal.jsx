@@ -7,6 +7,7 @@ import { GROUP_OPTIONS } from '../lib/parkingGroups';
 import { shareUrl } from '../lib/shareUrl';
 import Modal from './ui/Modal';
 import ShareDuration, { DEFAULT_SHARE_MINUTES } from './ui/ShareDuration';
+import { ErrorNotice } from './ui/States';
 
 
 
@@ -24,7 +25,7 @@ export default function ShareLinkModal({ view, onClose }) {
   const [result, setResult] = useState(null);
   const createLink = useCreateShareLink();
   const loading = createLink.isPending;
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
 
   const groupLabel = GROUP_OPTIONS.find((g) => g.id === view.groupBy)?.label ?? 'Unidad';
@@ -57,7 +58,7 @@ export default function ShareLinkModal({ view, onClose }) {
       });
       setResult({ url: shareUrl(data), expires_at: data.expires_at });
     } catch (err) {
-      setError(err.message);
+      setError(err);
     }
   }
 
@@ -121,7 +122,7 @@ export default function ShareLinkModal({ view, onClose }) {
 
         <ShareDuration value={mins} onChange={setMins} />
 
-        {error && <div role="alert" className="notice notice-error">{error}</div>}
+        <ErrorNotice error={error} fallback="No se pudo crear el enlace. Intenta de nuevo." />
       </div>
     </Modal>
   );

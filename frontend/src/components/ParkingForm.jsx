@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useCreateParking } from '../api/queries';
 import Modal from './ui/Modal';
+import { explainError } from '../lib/errors';
 
 const FIELD = {
   unit_id: '', unit_name: '', latitude: '', longitude: '',
@@ -44,7 +45,7 @@ export default function ParkingForm({ onCreated, onClose }) {
       onCreated(created);
       onClose();
     } catch (err) {
-      setError(err.message);
+      setError(explainError(err, 'No se pudo guardar el registro. Intenta de nuevo.').message);
     }
   }
 

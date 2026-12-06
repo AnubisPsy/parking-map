@@ -1,5 +1,6 @@
 import { MutationCache, QueryClient } from '@tanstack/react-query';
 import { ApiError } from './index';
+import { explainError } from '../lib/errors';
 import { showToast } from '../lib/toast';
 
 declare module '@tanstack/react-query' {
@@ -11,7 +12,7 @@ declare module '@tanstack/react-query' {
 export const queryClient = new QueryClient({
   mutationCache: new MutationCache({
     onError: (error, _vars, _context, mutation) => {
-      if (mutation.options.meta?.toastError) showToast(error.message);
+      if (mutation.options.meta?.toastError) showToast(explainError(error).message);
     },
   }),
   defaultOptions: {

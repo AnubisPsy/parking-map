@@ -1,10 +1,11 @@
 import { useState, useRef } from 'react';
 import * as XLSX from 'xlsx';
-import { Check, AlertTriangle, Loader2 } from 'lucide-react';
+import { Check, Loader2 } from 'lucide-react';
 import DropZone from './ui/DropZone';
 import { useCreateReport } from '../api/queries';
 import Modal from './ui/Modal';
 import { formatDayRange } from '../lib/format';
+import { ErrorNotice } from './ui/States';
 
 const BRANCH_MAP = {
   CAR: 'CARACAS', DXN: 'DIXON', MLL: 'MUELLE',
@@ -118,7 +119,7 @@ export default function InfractionImportModal({ onClose }) {
   const [file, setFile] = useState(null);
   const [parsed, setParsed] = useState(null);
   const [label, setLabel] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null);
   const [parsing, setParsing] = useState(false);
   const createReport = useCreateReport();
   const inputRef = useRef();
@@ -126,7 +127,7 @@ export default function InfractionImportModal({ onClose }) {
   async function handleFile(f) {
     if (!f) return;
     setFile(f);
-    setError('');
+    setError(null);
     setParsing(true);
     try {
       const result = await parseInfractionFile(f);
@@ -134,7 +135,7 @@ export default function InfractionImportModal({ onClose }) {
       setParsed(result);
       setStep('preview');
     } catch (err) {
-      setError(err.message || 'No se pudo leer el archivo.');
+      setError({ err, fallback: 'No se pudo leer el archivo. Revisa que sea el Excel de infracciones del sistema GPS.' });
     } finally {
       setParsing(false);
     }
@@ -153,7 +154,7 @@ export default function InfractionImportModal({ onClose }) {
       });
       onClose();
     } catch (err) {
-      setError('Error al guardar: ' + err.message);
+      setError({ err, fallback: 'No se pudo guardar el reporte. Intenta de nuevo.' });
       setStep('preview');
     }
   }
@@ -196,7 +197,7 @@ export default function InfractionImportModal({ onClose }) {
             onPick={() => inputRef.current.click()}
             onDropFiles={(files) => handleFile(files[0])}
           />
-          {error && <div role="alert" className="notice notice-error"><AlertTriangle size={15} /> {error}</div>}
+          <ErrorNotice error={error?.err} fallback={error?.fallback} />
         </div>
       )}
 
@@ -218,7 +219,7 @@ export default function InfractionImportModal({ onClose }) {
             <dt>Período</dt><dd>{parsed.date_from} → {parsed.date_to}</dd>
           </dl>
 
-          {error && <div role="alert" className="notice notice-error"><AlertTriangle size={15} /> {error}</div>}
+          <ErrorNotice error={error?.err} fallback={error?.fallback} />
         </div>
       )}
 

@@ -22,7 +22,7 @@ export default function SharedReport() {
     return (
       <FullPageMessage>
         <h1 className="page-title">Reporte compartido</h1>
-        <ErrorState title="Error al cargar el reporte" message={error.message} onRetry={refetch} />
+        <ErrorState title="Error al cargar el reporte" error={error} onRetry={refetch} />
       </FullPageMessage>
     );
   }

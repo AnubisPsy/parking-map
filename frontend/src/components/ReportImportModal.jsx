@@ -1,10 +1,11 @@
 import { useState, useRef } from 'react';
 import * as XLSX from 'xlsx';
-import { Check, AlertTriangle, Loader2 } from 'lucide-react';
+import { Check, Loader2 } from 'lucide-react';
 import DropZone from './ui/DropZone';
 import { useCreateReport } from '../api/queries';
 import Modal from './ui/Modal';
 import { formatDayRange } from '../lib/format';
+import { ErrorNotice } from './ui/States';
 
 const DAY_SHEETS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
@@ -244,7 +245,7 @@ export default function ReportImportModal({ onClose }) {
   const [file, setFile] = useState(null);
   const [parsed, setParsed] = useState(null);
   const [weekLabel, setWeekLabel] = useState('');
-  const [parseError, setParseError] = useState('');
+  const [parseError, setParseError] = useState(null);
   const [parsing, setParsing] = useState(false);
   const createReport = useCreateReport();
   const inputRef = useRef();
@@ -282,7 +283,7 @@ export default function ReportImportModal({ onClose }) {
       });
       onClose();
     } catch (err) {
-      setParseError('Error al guardar el reporte: ' + err.message);
+      setParseError({ err, fallback: 'No se pudo guardar el reporte. Intenta de nuevo.' });
       setStep('preview');
     }
   }
@@ -321,7 +322,7 @@ export default function ReportImportModal({ onClose }) {
             onPick={() => inputRef.current.click()}
             onDropFiles={(files) => handleFile(files[0])}
           />
-          {parseError && <div role="alert" className="notice notice-error"><AlertTriangle size={15} /> {parseError}</div>}
+          <ErrorNotice error={parseError?.err} fallback={parseError?.fallback} />
         </div>
       )}
 
@@ -345,7 +346,7 @@ export default function ReportImportModal({ onClose }) {
             <dt>Días</dt><dd>{[...new Set([...parsed.voltage_drops, ...parsed.non_deployed].map(r => r.day))].join(', ') || '—'}</dd>
           </dl>
 
-          {parseError && <div role="alert" className="notice notice-error"><AlertTriangle size={15} /> {parseError}</div>}
+          <ErrorNotice error={parseError?.err} fallback={parseError?.fallback} />
         </div>
       )}
 

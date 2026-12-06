@@ -29,7 +29,7 @@ export default function ReportDetail() {
         ) : (
           <>
             <h1 className="page-title">Reporte</h1>
-            <ErrorState message={error.message} onRetry={refetch} />
+            <ErrorState error={error} onRetry={refetch} />
           </>
         )}
         <Link to="/reports" className="btn btn-secondary">Volver a reportes</Link>

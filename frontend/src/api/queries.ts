@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-query';
 import * as api from './index';
 import type { Parking, ReportSummary, Share, Track, TrackImportResult } from './schemas';
+import { explainError } from '../lib/errors';
 import { dismissToast, showToast } from '../lib/toast';
 
 export const keys = {
@@ -164,7 +165,7 @@ function useUndoableDelete<V>(
       mutationFn(vars)
         .catch((err: Error) => {
           restore();
-          showToast(err.message);
+          showToast(explainError(err, 'No se pudo eliminar. Intenta de nuevo.').message);
         })
         .finally(done);
     }

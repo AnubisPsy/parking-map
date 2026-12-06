@@ -86,7 +86,7 @@ export default function Tracks() {
             </div>
           )}
 
-          {!loading && failed && <ErrorState message={failed.message} onRetry={retry} />}
+          {!loading && failed && <ErrorState error={failed} onRetry={retry} />}
 
           {!loading && !failed && tracks.length === 0 && (
             <EmptyState

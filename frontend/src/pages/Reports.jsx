@@ -57,7 +57,7 @@ export default function Reports() {
             </div>
           )}
 
-          {error && <ErrorState message={error.message} onRetry={refetch} />}
+          {error && <ErrorState error={error} onRetry={refetch} />}
 
           {!isPending && !error && visible.length === 0 && (
             <EmptyState

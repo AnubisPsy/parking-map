@@ -4,6 +4,7 @@ import { useCreateShareLink } from '../../api/queries';
 import { copyToClipboard } from '../../lib/clipboard';
 import Modal from '../ui/Modal';
 import ShareDuration, { DEFAULT_SHARE_MINUTES } from '../ui/ShareDuration';
+import { ErrorNotice } from '../ui/States';
 
 export default function ReportShareModal({ reportId, title, onClose }) {
   const [mins, setMins] = useState(DEFAULT_SHARE_MINUTES);
@@ -60,7 +61,7 @@ export default function ReportShareModal({ reportId, title, onClose }) {
     >
       <div className="stack">
         <ShareDuration value={mins} onChange={setMins} />
-        {createLink.error && <div role="alert" className="notice notice-error">{createLink.error.message}</div>}
+        <ErrorNotice error={createLink.error} fallback="No se pudo crear el enlace. Intenta de nuevo." />
       </div>
     </Modal>
   );

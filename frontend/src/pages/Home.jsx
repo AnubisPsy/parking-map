@@ -279,7 +279,7 @@ export default function Home() {
           )}
 
           {loading && <div style={{ padding: 12 }}><ListSkeleton /></div>}
-          {!loading && failed && <ErrorState message={failed.message} onRetry={retry} />}
+          {!loading && failed && <ErrorState error={failed} onRetry={retry} />}
           {!loading && !failed && parkings.length === 0 && (
             <EmptyState
               icon={MapPin}

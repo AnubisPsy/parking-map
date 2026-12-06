@@ -5,6 +5,7 @@ import { copyToClipboard } from '../../lib/clipboard';
 import { formatDateTime, formatSpan, plural } from '../../lib/format';
 import Modal from '../ui/Modal';
 import ShareDuration, { DEFAULT_SHARE_MINUTES } from '../ui/ShareDuration';
+import { ErrorNotice } from '../ui/States';
 
 // Enlace de solo lectura al reporte de recorridos: resumen, paradas y exportación a Excel
 export default function TracksShareModal({ selected, summaries, onClose }) {
@@ -91,7 +92,7 @@ export default function TracksShareModal({ selected, summaries, onClose }) {
         </fieldset>
 
         <ShareDuration value={mins} onChange={setMins} />
-        {createLink.error && <div role="alert" className="notice notice-error">{createLink.error.message}</div>}
+        <ErrorNotice error={createLink.error} fallback="No se pudo crear el enlace. Intenta de nuevo." />
       </div>
     </Modal>
   );

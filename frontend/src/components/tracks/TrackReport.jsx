@@ -7,6 +7,7 @@ import { localDateKey } from '../../lib/parkingGroups';
 import {
   formatClock, formatKm, googleMapsUrl,
 } from '../../lib/trackSummary';
+import { explainError } from '../../lib/errors';
 import { showToast } from '../../lib/toast';
 import { StatTile } from '../report/parts';
 import LocationPreview from '../LocationPreview';
@@ -18,7 +19,7 @@ export async function downloadTracks(summaries, fileName) {
   try {
     await exportTracksToExcel(summaries, fileName);
   } catch (err) {
-    showToast(`No se pudo generar el Excel: ${err.message}`);
+    showToast(explainError(err, 'No se pudo generar el Excel. Intenta de nuevo.').message);
   }
 }
 

@@ -37,7 +37,7 @@ export default function SharedMap() {
     return (
       <FullPageMessage>
         <h1 className="page-title">Mapa compartido</h1>
-        <ErrorState title="Error al cargar el mapa" message={error.message} onRetry={refetch} />
+        <ErrorState title="Error al cargar el mapa" error={error} onRetry={refetch} />
       </FullPageMessage>
     );
   }

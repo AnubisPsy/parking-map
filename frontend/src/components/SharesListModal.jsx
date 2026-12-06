@@ -94,7 +94,7 @@ export default function SharesListModal({ onClose }) {
         <div className="stack" style={{ gap: 8 }}>
           {isPending && <ListSkeleton rows={3} rowHeight={120} label="Cargando enlaces" />}
 
-          {error && <ErrorState message={error.message} onRetry={refetch} />}
+          {error && <ErrorState error={error} onRetry={refetch} />}
 
           {!isPending && !error && shares.length === 0 && (
             <EmptyState icon={Link2} title="Sin enlaces" description="Los enlaces que compartas aparecerán aquí." />

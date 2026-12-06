@@ -36,7 +36,7 @@ export default function SharedMapTracks() {
     return (
       <FullPageMessage>
         <h1 className="page-title">Recorridos compartidos</h1>
-        <ErrorState title="Error al cargar los recorridos" message={error.message} onRetry={refetch} />
+        <ErrorState title="Error al cargar los recorridos" error={error} onRetry={refetch} />
       </FullPageMessage>
     );
   }

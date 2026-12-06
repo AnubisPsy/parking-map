@@ -1,16 +1,47 @@
-import { AlertCircle, RefreshCw } from 'lucide-react';
+import { AlertCircle, AlertTriangle, RefreshCw } from 'lucide-react';
+import { explainError } from '../../lib/errors';
 
-export function ErrorState({ message, onRetry, title = 'No se pudieron cargar los datos', style }) {
+// El texto técnico de un error, plegado: útil para quien da soporte, sin estorbar
+function ErrorDetails({ detail }) {
+  if (!detail) return null;
+  return (
+    <details className="error-details">
+      <summary>Detalles</summary>
+      <code>{detail}</code>
+    </details>
+  );
+}
+
+// `error`: el error tal cual; se explica en palabras y el detalle técnico queda plegado
+export function ErrorState({ error, onRetry, title = 'No se pudieron cargar los datos', style }) {
+  const info = error ? explainError(error) : null;
   return (
     <div role="alert" style={{ textAlign: 'center', padding: '28px 20px', ...style }}>
       <AlertCircle size={28} color="var(--danger)" style={{ marginBottom: 8 }} />
       <p style={{ fontWeight: 600, marginBottom: 2 }}>{title}</p>
-      {message && <p className="small muted" style={{ marginBottom: 14 }}>{message}</p>}
+      {info && <p className="small muted" style={{ marginBottom: 14 }}>{info.message}</p>}
+      {info?.detail && <div style={{ maxWidth: 420, margin: '0 auto 14px' }}><ErrorDetails detail={info.detail} /></div>}
       {onRetry && (
         <button onClick={onRetry} className="btn btn-secondary">
           <RefreshCw size={14} /> Reintentar
         </button>
       )}
+    </div>
+  );
+}
+
+// Aviso de error dentro de un formulario o diálogo. `fallback`: qué decir si el error
+// no se explica solo (por ejemplo, "No se pudo leer el archivo.").
+export function ErrorNotice({ error, fallback }) {
+  if (!error) return null;
+  const info = explainError(error, fallback);
+  return (
+    <div role="alert" className="notice notice-error">
+      <AlertTriangle size={15} style={{ flexShrink: 0, marginTop: 1 }} aria-hidden="true" />
+      <div style={{ minWidth: 0 }}>
+        {info.message}
+        <ErrorDetails detail={info.detail} />
+      </div>
     </div>
   );
 }

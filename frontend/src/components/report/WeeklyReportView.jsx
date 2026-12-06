@@ -74,7 +74,7 @@ function Summary({ report, stats }) {
         <StatTile icon={Zap} label="Caídas de voltaje" value={report.voltage_drops.length} />
         <StatTile icon={AlertTriangle} label="Sin salida de yarda" value={report.non_deployed.length} />
         <StatTile icon={Clock} label="Salidas tardías" value={report.late_departures.length} />
-        {hasRalentys && <StatTile icon={Timer} label="Ralentís" value={report.observations.length} />}
+        {hasRalentys && <StatTile icon={Timer} label="Ralentís (+30 min)" value={report.observations.length} />}
       </div>
 
       <div className="grid-auto" style={gridOf(340)}>
@@ -112,10 +112,10 @@ function DayContent({ report, day }) {
   return (
     <div className="content">
       <div className="grid-auto" style={gridOf(150)}>
-        <StatTile icon={Timer} label="Ralentís (+30 min)" value={observations.length} />
         <StatTile icon={Zap} label="Caídas de voltaje" value={voltageDrops.length} />
         <StatTile icon={AlertTriangle} label="Sin salida de yarda" value={nonDeployed.length} />
         <StatTile icon={Clock} label="Salidas tardías" value={lateDeparts.length} />
+        <StatTile icon={Timer} label="Ralentís (+30 min)" value={observations.length} />
       </div>
 
       {(obsByBranch.length > 0 || voltByBranch.length > 0) && (

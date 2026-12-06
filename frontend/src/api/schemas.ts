@@ -105,6 +105,7 @@ export const shareSchema = z.object({
   type: z.string().nullish(),
   unit_ids: z.array(z.string()).nullish(),
   track_count: z.number().nullish(),
+  report_label: z.string().nullish(),
   // Vista del mapa compartido (agrupación, fechas, grupo abierto); null en enlaces anteriores
   view: z.object({
     groupBy: z.string().optional(),

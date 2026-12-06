@@ -30,15 +30,16 @@ function getProgress(createdAt, expiresAt, now) {
   return Math.min(100, Math.max(0, (elapsed / total) * 100));
 }
 
+// Qué comparte cada enlace, en una línea: tipo y lo que se ve
 function shareScope(share) {
-  if (share.type === 'report') return 'Reporte';
+  if (share.type === 'report') return share.report_label ? `Reporte · ${share.report_label}` : 'Reporte';
   if (share.type === 'tracks') {
     const count = share.track_count ?? 0;
-    return `${count} ${plural(count, 'recorrido')} · ${(share.unit_ids || []).join(', ')}`;
+    return `Recorridos · ${count} ${plural(count, 'recorrido')} de ${(share.unit_ids || []).join(', ')}`;
   }
   const units = share.unit_ids ? share.unit_ids.join(', ') : 'Todas las unidades';
   // Los enlaces creados antes de guardar la vista solo saben sus unidades
-  return share.view?.summary ? `${units} · ${share.view.summary}` : units;
+  return `Mapa · ${share.view?.summary ? `${units} · ${share.view.summary}` : units}`;
 }
 
 export default function SharesListModal({ onClose }) {
@@ -115,7 +116,7 @@ export default function SharesListModal({ onClose }) {
                       {isActive ? <CheckCircle2 size={14} /> : <MinusCircle size={14} />}
                       {isActive ? 'Activo' : 'Expirado'}
                     </span>
-                    <span className="small muted truncate">{shareScope(share)}</span>
+                    <span className="small muted truncate" title={shareScope(share)}>{shareScope(share)}</span>
                   </div>
                   <div className="row" style={{ gap: 2 }}>
                     {isActive && (

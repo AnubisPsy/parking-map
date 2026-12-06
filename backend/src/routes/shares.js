@@ -14,6 +14,8 @@ function toSummary(share) {
     type: share.type,
     unit_ids: share.unit_ids,
     ...(share.type === 'tracks' && { track_count: share.tracks_snapshot.length }),
+    // El título del reporte tal como se compartió (sigue aunque el reporte se elimine)
+    ...(share.type === 'report' && { report_label: share.report_snapshot?.label || share.report_snapshot?.week_label || null }),
     view: share.view ?? null,
     expires_at: share.expires_at,
     created_at: share.created_at,

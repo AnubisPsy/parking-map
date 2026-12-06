@@ -1,4 +1,5 @@
-// Almacén mínimo de avisos para notificar errores fuera del árbol de un formulario
+// Almacén mínimo de avisos para notificar errores fuera del árbol de un formulario.
+// Un aviso puede llevar una acción ("Deshacer") y avisar cuando se cierra a mano.
 let toasts = [];
 let nextId = 1;
 const listeners = new Set();
@@ -12,11 +13,18 @@ export function dismissToast(id) {
   emit();
 }
 
-export function showToast(message) {
+/**
+ * `duration: null` deja el aviso abierto hasta que quien lo creó lo cierre.
+ * @param {string} message
+ * @param {{ action?: { label: string, onClick: () => void } | null, onDismiss?: (() => void) | null, duration?: number | null }} [options]
+ * @returns {number}
+ */
+export function showToast(message, { action = null, onDismiss = null, duration = 6000 } = {}) {
   const id = nextId++;
-  toasts = [...toasts, { id, message }];
+  toasts = [...toasts, { id, message, action, onDismiss }];
   emit();
-  setTimeout(() => dismissToast(id), 6000);
+  if (duration) setTimeout(() => dismissToast(id), duration);
+  return id;
 }
 
 export function subscribeToasts(listener) {

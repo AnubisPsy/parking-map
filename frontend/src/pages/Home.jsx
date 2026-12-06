@@ -5,11 +5,11 @@ import {
 import {
   useApplyImportedTracks,
   useDeleteAllParkings,
-  useDeleteParking,
-  useDeleteParkingsByUnit,
-  useDeleteTrack,
   useParkings,
   useTracks,
+  useUndoableDeleteParking,
+  useUndoableDeleteTrack,
+  useUndoableDeleteUnit,
 } from '../api/queries';
 import { buildUnitColors } from '../lib/colors';
 import { plural } from '../lib/format';
@@ -58,6 +58,7 @@ function hiddenNote(hidden) {
 }
 
 const willDelete = (n) => (n === 1 ? 'Se eliminará el único registro' : `Se eliminarán los ${n} registros`);
+const deleted = (n) => (n === 1 ? '1 registro eliminado' : `${n} registros eliminados`);
 
 export default function Home() {
   const parkingsQuery = useParkings();
@@ -67,10 +68,11 @@ export default function Home() {
   const loading = parkingsQuery.isPending || tracksQuery.isPending;
   const failed = parkingsQuery.error || tracksQuery.error;
 
-  const deleteParking = useDeleteParking();
-  const deleteByUnit = useDeleteParkingsByUnit();
+  // Borrar un registro, una unidad o un recorrido se puede deshacer; borrar todo pide confirmación
+  const deleteParking = useUndoableDeleteParking();
+  const deleteByUnit = useUndoableDeleteUnit();
   const deleteAll = useDeleteAllParkings();
-  const deleteTrack = useDeleteTrack();
+  const deleteTrack = useUndoableDeleteTrack();
   const applyImportedTracks = useApplyImportedTracks();
   const { confirm, dialog } = useConfirm();
 
@@ -105,27 +107,18 @@ export default function Home() {
     trackSelection.setMany(results.map((r) => r.track.id), true);
   }
 
-  async function handleDeleteTrack(track) {
-    const ok = await confirm({
-      title: `¿Eliminar el recorrido de ${track.unit_id}?`,
-      message: 'Se eliminará el recorrido y los estacionamientos que se importaron con él. Esta acción no se puede deshacer.',
-    });
-    if (!ok) return;
+  function handleDeleteTrack(track) {
+    const stops = parkings.filter((p) => p.track_id === track.id).length;
     const highlighted = parkings.find((p) => p.id === highlightId);
     if (highlighted?.track_id === track.id) setHighlightId(null);
-    deleteTrack.mutate(track.id);
+    deleteTrack(track.id, `Recorrido de ${track.unit_id} eliminado${stops ? ` con sus ${stops} ${plural(stops, 'parada')}` : ''}`);
   }
 
-  async function handleDeleteGroup(group) {
+  function handleDeleteGroup(group) {
     // Se borran todos los de la unidad, también los que no se ven por estar en recorridos desmarcados
     const total = parkings.filter((p) => p.unit_id === group.unitId).length;
-    const ok = await confirm({
-      title: `¿Eliminar los registros de ${group.label}?`,
-      message: `${willDelete(total)}${hiddenNote(total - group.count)}. Los recorridos se conservan. Esta acción no se puede deshacer.`,
-    });
-    if (!ok) return;
     filters.resetSelection();
-    deleteByUnit.mutate(group.unitId);
+    deleteByUnit(group.unitId, `${group.label}: ${deleted(total)}`);
   }
 
   async function handleDeleteAll() {
@@ -139,14 +132,9 @@ export default function Home() {
     deleteAll.mutate();
   }
 
-  async function handleDeleteOne(id) {
-    const ok = await confirm({
-      title: '¿Eliminar este registro?',
-      message: 'Esta acción no se puede deshacer.',
-    });
-    if (!ok) return;
+  function handleDeleteOne(id) {
     if (highlightId === id) setHighlightId(null);
-    deleteParking.mutate(id);
+    deleteParking(id, deleted(1));
   }
 
   function retry() {

@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import {
   useMutation,
   useQuery,
@@ -7,6 +8,7 @@ import {
 } from '@tanstack/react-query';
 import * as api from './index';
 import type { Parking, ReportSummary, Share, Track, TrackImportResult } from './schemas';
+import { dismissToast, showToast } from '../lib/toast';
 
 export const keys = {
   parkings: ['parkings'] as const,
@@ -80,30 +82,9 @@ function filterCache<T>(client: QueryClient, key: QueryKey, keep: (item: T) => b
   client.setQueryData<T[]>(key, (prev) => prev?.filter(keep));
 }
 
-export const useDeleteParking = () =>
-  useOptimisticDelete(api.deleteParking, [keys.parkings], (id: string, client) =>
-    filterCache<Parking>(client, keys.parkings, (p) => p.id !== id),
-  );
-
-export const useDeleteParkingsByUnit = () =>
-  useOptimisticDelete(api.deleteParkingsByUnit, [keys.parkings], (unitId: string, client) =>
-    filterCache<Parking>(client, keys.parkings, (p) => p.unit_id !== unitId),
-  );
-
 export const useDeleteAllParkings = () =>
   useOptimisticDelete(() => api.deleteAllParkings(), [keys.parkings], (_: void, client) =>
     client.setQueryData<Parking[]>(keys.parkings, []),
-  );
-
-export const useDeleteTrack = () =>
-  useOptimisticDelete(api.deleteTrack, [keys.tracks, keys.parkings], (id: string, client) => {
-    filterCache<Track>(client, keys.tracks, (t) => t.id !== id);
-    filterCache<Parking>(client, keys.parkings, (p) => p.track_id !== id);
-  });
-
-export const useDeleteReport = () =>
-  useOptimisticDelete(api.deleteReport, [keys.reports], (id: string, client) =>
-    filterCache<ReportSummary>(client, keys.reports, (r) => r.id !== id),
   );
 
 export const useDeleteShares = () =>
@@ -117,6 +98,107 @@ export const useDeleteShares = () =>
     (ids: string[], client) =>
       filterCache<Share>(client, keys.shares, (s) => !ids.includes(s.id)),
   );
+
+// ── Eliminaciones con "Deshacer" ────────────────────────────────────
+
+const UNDO_MS = 8000;
+// Borrados esperando o en curso: la caché se resincroniza cuando no queda ninguno,
+// para que un borrado aún pendiente no reaparezca.
+let undoPending = 0;
+
+type WithId = { id: string };
+
+// Quita los elementos de la caché al instante y muestra un aviso con "Deshacer".
+// El servidor solo recibe la orden cuando el aviso vence, se cierra o se sale de la página.
+function useUndoableDelete<V>(
+  mutationFn: (vars: V) => Promise<unknown>,
+  queryKeys: QueryKey[],
+  apply: (vars: V, client: QueryClient) => void,
+) {
+  const client = useQueryClient();
+  return useCallback((vars: V, message: string) => {
+    queryKeys.forEach((queryKey) => client.cancelQueries({ queryKey }));
+    const before = queryKeys.map((queryKey) => ({
+      queryKey,
+      data: client.getQueryData<WithId[]>(queryKey) ?? [],
+    }));
+    apply(vars, client);
+    const removed = before.map(({ queryKey, data }) => {
+      const kept = new Set((client.getQueryData<WithId[]>(queryKey) ?? []).map((x) => x.id));
+      return { queryKey, data, ids: new Set(data.filter((x) => !kept.has(x.id)).map((x) => x.id)) };
+    });
+
+    // Devuelve lo quitado a su lugar sin deshacer otros cambios hechos mientras tanto
+    const restore = () => removed.forEach(({ queryKey, data, ids }) => {
+      client.setQueryData<WithId[]>(queryKey, (current = []) => {
+        const currentIds = new Set(current.map((x) => x.id));
+        const known = new Set(data.map((x) => x.id));
+        return [
+          ...current.filter((x) => !known.has(x.id)),
+          ...data.filter((x) => currentIds.has(x.id) || ids.has(x.id)),
+        ];
+      });
+    });
+
+    const done = () => {
+      undoPending -= 1;
+      if (undoPending === 0) queryKeys.forEach((queryKey) => client.invalidateQueries({ queryKey }));
+    };
+
+    undoPending += 1;
+    let settled = false;
+    let toastId = 0;
+    const leave = () => finish(true);
+    const timer = setTimeout(() => finish(true), UNDO_MS);
+    function finish(commit: boolean) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      window.removeEventListener('pagehide', leave);
+      dismissToast(toastId);
+      if (!commit) {
+        restore();
+        undoPending -= 1;
+        return;
+      }
+      mutationFn(vars)
+        .catch((err: Error) => {
+          restore();
+          showToast(err.message);
+        })
+        .finally(done);
+    }
+    toastId = showToast(message, {
+      action: { label: 'Deshacer', onClick: () => finish(false) },
+      onDismiss: () => finish(true),
+      duration: null,
+    });
+    window.addEventListener('pagehide', leave);
+  }, [client, mutationFn, queryKeys, apply]);
+}
+
+const PARKING_KEYS = [keys.parkings];
+const TRACK_KEYS = [keys.tracks, keys.parkings];
+const REPORT_KEYS = [keys.reports];
+const hideParking = (id: string, client: QueryClient) =>
+  filterCache<Parking>(client, keys.parkings, (p) => p.id !== id);
+const hideUnit = (unitId: string, client: QueryClient) =>
+  filterCache<Parking>(client, keys.parkings, (p) => p.unit_id !== unitId);
+const hideTrack = (id: string, client: QueryClient) => {
+  filterCache<Track>(client, keys.tracks, (t) => t.id !== id);
+  filterCache<Parking>(client, keys.parkings, (p) => p.track_id !== id);
+};
+const hideReport = (id: string, client: QueryClient) =>
+  filterCache<ReportSummary>(client, keys.reports, (r) => r.id !== id);
+
+export const useUndoableDeleteParking = () =>
+  useUndoableDelete(api.deleteParking, PARKING_KEYS, hideParking);
+export const useUndoableDeleteUnit = () =>
+  useUndoableDelete(api.deleteParkingsByUnit, PARKING_KEYS, hideUnit);
+export const useUndoableDeleteTrack = () =>
+  useUndoableDelete(api.deleteTrack, TRACK_KEYS, hideTrack);
+export const useUndoableDeleteReport = () =>
+  useUndoableDelete(api.deleteReport, REPORT_KEYS, hideReport);
 
 // ── Creaciones ──────────────────────────────────────────────────────
 

@@ -1,9 +1,8 @@
 import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertOctagon, BarChart2, Plus, Trash2 } from 'lucide-react';
-import { useDeleteReport, useReports } from '../api/queries';
+import { useReports, useUndoableDeleteReport } from '../api/queries';
 import { formatDayRange } from '../lib/format';
-import { useConfirm } from '../components/ConfirmModal';
 import AppHeader from '../components/ui/AppHeader';
 import { Skeleton } from '../components/ui/Skeleton';
 import { EmptyState, ErrorState } from '../components/ui/States';
@@ -13,10 +12,9 @@ const InfractionImportModal = lazy(() => import('../components/InfractionImportM
 
 export default function Reports() {
   const { data: reports = [], error, isPending, refetch } = useReports();
-  const deleteReport = useDeleteReport();
+  const deleteReport = useUndoableDeleteReport();
   const [activeTab, setActiveTab] = useState('weekly');
   const [showImport, setShowImport] = useState(false);
-  const { confirm, dialog } = useConfirm();
 
   const weekly = reports.filter((r) => !r.type || r.type === 'weekly');
   const infractions = reports.filter((r) => r.type === 'infractions');
@@ -24,13 +22,8 @@ export default function Reports() {
   const isWeekly = activeTab === 'weekly';
   const importLabel = isWeekly ? 'Importar semanal' : 'Importar infracciones';
 
-  async function handleDelete(report) {
-    const label = report.label || report.week_label;
-    const ok = await confirm({
-      title: `¿Eliminar "${label}"?`,
-      message: 'Se eliminará el reporte y todos sus datos. Esta acción no se puede deshacer.',
-    });
-    if (ok) deleteReport.mutate(report.id);
+  function handleDelete(report) {
+    deleteReport(report.id, `Reporte «${report.label || report.week_label}» eliminado`);
   }
 
   return (
@@ -95,7 +88,6 @@ export default function Reports() {
             : <InfractionImportModal onClose={() => setShowImport(false)} />}
         </Suspense>
       )}
-      {dialog}
     </div>
   );
 }

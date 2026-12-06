@@ -70,7 +70,8 @@ function send<S extends z.ZodType>(path: string, schema: S, body: unknown) {
 }
 
 function remove<S extends z.ZodType>(path: string, schema: S) {
-  return request(path, schema, { method: 'DELETE' });
+  // keepalive: un borrado que se confirma al salir de la página llega igual al servidor
+  return request(path, schema, { method: 'DELETE', keepalive: true });
 }
 
 export const fetchParkings = (signal?: AbortSignal) =>

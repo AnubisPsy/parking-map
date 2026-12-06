@@ -614,6 +614,19 @@ select.input { cursor: pointer; }
   font-size: 13px;
   animation: rise-in 0.14s ease-out;
 }
+.toast-action {
+  flex-shrink: 0;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  background: rgba(255, 255, 255, 0.14);
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.toast-action:hover { background: rgba(255, 255, 255, 0.24); }
 .toast .icon-btn { color: white; }
 .toast .icon-btn:hover { background: rgba(255, 255, 255, 0.15); color: white; }
 
@@ -788,6 +801,8 @@ select.input { cursor: pointer; }
   }
   .view-switch > button[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
   .view-switch > button[aria-pressed='true'] .view-switch-count { background: var(--surface); }
+  /* Los avisos quedan encima de la barra Mapa/Lista, no sobre ella */
+  body:has(.view-switch) .toaster { bottom: calc(var(--switch-height) + 8px); }
   .view-switch-count { padding: 0 7px; border-radius: 999px; background: var(--surface-2); font-size: 12px; font-variant-numeric: tabular-nums; }
 
   /* Las demás páginas se desplazan completas: el encabezado de la página no se queda fijo ocupando media pantalla */

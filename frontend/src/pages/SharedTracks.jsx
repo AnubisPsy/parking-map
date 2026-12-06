@@ -80,7 +80,7 @@ export function SharedTracksView({ data, nav, win }) {
         </div>
         {!single && summaries.length > 0 && (
           <button className="btn btn-primary" onClick={() => downloadTracks(summaries, `recorridos-${localDateKey(new Date())}.xlsx`)}>
-            <Download size={15} /> Exportar a Excel
+            <Download size={15} /> Exportar todos ({summaries.length})
           </button>
         )}
       </section>

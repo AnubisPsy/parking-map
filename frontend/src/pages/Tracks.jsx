@@ -72,7 +72,7 @@ export default function Tracks() {
             disabled={summaries.length === 0}
             onClick={() => downloadTracks(summaries, `recorridos-${localDateKey(new Date())}.xlsx`)}
           >
-            <Download size={15} /> Exportar a Excel
+            <Download size={15} /> Exportar todos ({summaries.length})
           </button>
         </div>
       </section>

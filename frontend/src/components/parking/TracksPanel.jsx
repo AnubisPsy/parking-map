@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronDown, Trash2 } from 'lucide-react';
+import { ArrowRight, ChevronDown, Trash2 } from 'lucide-react';
 import { NEUTRAL } from '../../lib/colors';
-import { formatSpan } from '../../lib/format';
-import { dayLabel, localDateKey } from '../../lib/parkingGroups';
+import { formatSpan, plural } from '../../lib/format';
+import { dayLabel, localDateKey, stopInWindow } from '../../lib/parkingGroups';
+import { formatKm, routeKm } from '../../lib/trackSummary';
 
 const shortDay = (day) =>
   new Date(day + 'T12:00:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
@@ -18,13 +19,29 @@ function viewLabel(view) {
   return null;
 }
 
+// Por qué no hay recorridos que mostrar: la unidad abierta no tiene, o no en esos días
+function emptyMessage(view) {
+  const inDays = view?.from || view?.to;
+  if (view?.unitId) return inDays ? `${view.unitId} no tiene recorridos en esos días` : `${view.unitId} no tiene recorridos importados`;
+  return 'Sin recorridos en esos días';
+}
+
 // Selector de qué recorridos GPS se trazan en el mapa
-// `onDelete` es opcional (el mapa compartido es de solo lectura); `stopsTo`: a dónde lleva "Paradas"
-export default function TracksPanel({ tracks, view, onGroupByDate, selectedCount, isSelected, unitColors, onToggle, onSetAll, onDelete, stopsTo = '/recorridos' }) {
+// `onDelete` es opcional (el mapa compartido es de solo lectura); `stopsTo`: a dónde lleva "Tabla de paradas".
+// `parkings`: todos los estacionamientos, para contar las paradas de cada recorrido.
+export default function TracksPanel({ tracks, parkings, view, onGroupByDate, selectedCount, isSelected, unitColors, onToggle, onSetAll, onDelete, stopsTo = '/recorridos' }) {
   // En móvil arranca cerrado para dejar espacio a la lista de registros
   const [open, setOpen] = useState(() => !window.matchMedia('(max-width: 820px)').matches);
   const label = viewLabel(view);
   const multiDay = !label && tracks.some((t) => localDateKey(t.start) !== localDateKey(t.end));
+  // "6 paradas · 9.8 km" de la parte del recorrido que se ve
+  const stats = useMemo(() => {
+    const stops = new Map();
+    for (const p of parkings) {
+      if (p.track_id && stopInWindow(p, view)) stops.set(p.track_id, (stops.get(p.track_id) ?? 0) + 1);
+    }
+    return new Map(tracks.map((t) => [t.id, { stops: stops.get(t.id) ?? 0, km: routeKm(t.points) }]));
+  }, [tracks, parkings, view]);
 
   return (
     <div className="sidebar-section">
@@ -34,15 +51,12 @@ export default function TracksPanel({ tracks, view, onGroupByDate, selectedCount
           <span className="badge">{selectedCount}/{tracks.length}</span>
           <ChevronDown size={14} color="var(--ink-3)" style={{ transform: open ? 'rotate(180deg)' : undefined, transition: 'transform 0.15s' }} />
         </button>
-        <div className="row" style={{ gap: 2 }}>
-          {open && tracks.length > 0 && (
-            <>
-              <button onClick={() => onSetAll(true)} className="link-btn">Todos</button>
-              <button onClick={() => onSetAll(false)} className="link-btn">Ninguno</button>
-            </>
-          )}
-          <Link to={stopsTo} className="link-btn" style={{ display: 'inline-flex', alignItems: 'center' }}>Paradas</Link>
-        </div>
+        {open && tracks.length > 0 && (
+          <div className="row" style={{ gap: 2 }}>
+            <button onClick={() => onSetAll(true)} className="link-btn">Todos</button>
+            <button onClick={() => onSetAll(false)} className="link-btn">Ninguno</button>
+          </div>
+        )}
       </div>
 
       {open && (
@@ -55,7 +69,7 @@ export default function TracksPanel({ tracks, view, onGroupByDate, selectedCount
               {' '}o elige fechas arriba.
             </p>
           )}
-          {tracks.length === 0 && <p className="small muted">Sin recorridos en {label ? 'esos días' : 'el rango de fechas'}</p>}
+          {tracks.length === 0 && <p className="small muted">{emptyMessage(view)}</p>}
           {tracks.map((t) => (
             <div key={t.id} className="track-row">
               <label>
@@ -66,6 +80,9 @@ export default function TracksPanel({ tracks, view, onGroupByDate, selectedCount
                   {t.unit_name && <span className="muted"> · {t.unit_name}</span>}
                   <span className="muted truncate" style={{ display: 'block' }}>
                     {formatSpan(t.start, t.end)}
+                  </span>
+                  <span className="muted truncate" style={{ display: 'block' }}>
+                    {stats.get(t.id).stops} {plural(stats.get(t.id).stops, 'parada')} · {formatKm(stats.get(t.id).km)}
                   </span>
                 </span>
               </label>
@@ -82,6 +99,12 @@ export default function TracksPanel({ tracks, view, onGroupByDate, selectedCount
             </div>
           ))}
         </div>
+      )}
+      {open && tracks.length > 0 && (
+        // Lleva a otra página: va aparte de los controles de la lista
+        <Link to={stopsTo} className="link-btn track-table-link">
+          Tabla de paradas <ArrowRight size={13} aria-hidden="true" />
+        </Link>
       )}
     </div>
   );

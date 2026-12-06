@@ -47,6 +47,13 @@ function gapMinutes(gaps, from, to) {
   return Math.round(ms / 60000);
 }
 
+// Kilómetros recorridos siguiendo los puntos GPS en orden
+export function routeKm(points) {
+  let km = 0;
+  for (let i = 1; i < points.length; i++) km += distanceKm(points[i - 1], points[i]);
+  return km;
+}
+
 export const googleMapsUrl = (lat, lng) => `https://www.google.com/maps?q=${lat},${lng}`;
 
 // `parkings` son todos los estacionamientos: las paradas del recorrido son las que se
@@ -55,8 +62,7 @@ export function summarizeTrack(track, parkings) {
   const start = new Date(track.start);
   const end = new Date(track.end);
 
-  let distance = 0;
-  for (let i = 1; i < track.points.length; i++) distance += distanceKm(track.points[i - 1], track.points[i]);
+  const distance = routeKm(track.points);
 
   const stops = parkings
     .filter((p) => p.track_id === track.id && p.parking_start)

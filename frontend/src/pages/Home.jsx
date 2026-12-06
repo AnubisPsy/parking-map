@@ -187,7 +187,7 @@ export default function Home() {
                 <h1 className="sidebar-title">Estacionamientos</h1>
                 <p className="small muted">
                   {shownParkings.length} {plural(shownParkings.length, 'registro')} · {groups.length} {plural(groups.length, 'grupo')}
-                  {hiddenCount > 0 && ` · ${hiddenCount} ${plural(hiddenCount, 'oculto')}`}
+                  {hiddenCount > 0 && ` · ${hiddenCount} en recorridos desmarcados`}
                 </p>
               </div>
               {parkings.length > 0 && (
@@ -219,6 +219,7 @@ export default function Home() {
           {tracks.length > 0 && (
             <TracksPanel
               tracks={rangeTracks}
+              parkings={parkings}
               view={trackWin}
               onGroupByDate={groupBy === 'date' || groupBy === 'date_unit' ? null : () => filters.changeGroupBy('date')}
               selectedCount={mapTracks.length}

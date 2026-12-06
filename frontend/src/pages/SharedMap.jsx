@@ -98,7 +98,7 @@ function SharedMapView({ data, token }) {
               <h1 className="sidebar-title">Mapa compartido</h1>
               <p className="small muted">
                 {shownParkings.length} {plural(shownParkings.length, 'registro')}
-                {hiddenCount > 0 && ` · ${hiddenCount} ${plural(hiddenCount, 'oculto')}`}
+                {hiddenCount > 0 && ` · ${hiddenCount} en recorridos desmarcados`}
               </p>
             </div>
             {parkings.length > 0 && (
@@ -117,6 +117,7 @@ function SharedMapView({ data, token }) {
           {tracks.length > 0 && (
             <TracksPanel
               tracks={panelTracks}
+              parkings={parkings}
               view={trackWindow({ groupBy: filters.groupBy, filterKey, appliedFrom, appliedTo })}
               selectedCount={mapTracks.length}
               isSelected={trackSelection.isSelected}

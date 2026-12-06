@@ -786,18 +786,28 @@ select.input { cursor: pointer; }
   box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.35), 0 2px 6px rgba(0, 0, 0, 0.45);
 }
 
-/* En pantallas angostas cada parada es una tarjeta con sus datos etiquetados */
+/* En pantallas angostas cada parada es una tarjeta de dos líneas:
+   "Parada 3 · 21 oct · 08:00 – 08:20 · 20 min · CENTRO" y su ubicación */
 @media (max-width: 640px) {
   .stops-table { position: relative; }
   .stops-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .stops-table, .stops-table tbody, .stops-table tr, .stops-table td { display: block; width: 100%; }
-  .stops-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
-  .stops-table td { padding: 0; border: none; white-space: normal; }
-  .stops-table td::before { content: attr(data-label); display: block; font-size: 11px; color: var(--ink-3); }
-  .stops-table td[data-label='Parada'] { grid-column: 1 / -1; font-weight: 600; color: var(--ink); }
-  .stops-table td[data-label='Parada']::before { content: 'Parada '; display: inline; font-size: inherit; color: inherit; }
-  .stops-table td[data-label='Ubicación'] { grid-column: 1 / -1; }
-  .stops-table .location-btn { padding: 0 6px 0 0; }
+  .stops-table, .stops-table tbody { display: block; width: 100%; }
+  .stops-table tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  .stops-table td { display: inline; padding: 0; border: none; white-space: nowrap; }
+  .stops-table td[data-label='Parada'] { font-weight: 600; color: var(--ink); }
+  .stops-table td[data-label='Parada']::before { content: 'Parada '; }
+  .stops-table td[data-label='Salida'] { margin-left: -4px; }
+  .stops-table td[data-label='Salida']::before { content: '– '; }
+  .stops-table td[data-label='Traslado previo']::before { content: 'traslado '; }
+  .stops-table td[data-label='Sucursal'] { white-space: normal; }
+  .stops-table td[data-label='Ubicación'] { display: block; flex-basis: 100%; margin-top: 2px; }
+  .stops-table .location-btn { padding: 0 6px 0 0; min-height: 32px; }
+
+  /* Las cifras del recorrido en una franja, no cinco tarjetas */
+  .track-kpis { display: flex !important; flex-wrap: wrap; gap: 4px 14px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+  .track-kpis > .stat { display: flex; align-items: baseline; gap: 5px; padding: 0; border: 0; box-shadow: none; background: none; }
+  .track-kpis .stat-value { margin: 0; font-size: 14px; letter-spacing: 0; }
+  .track-kpis .stat-label { font-size: 12px; }
 }
 
 @media (max-width: 900px) {

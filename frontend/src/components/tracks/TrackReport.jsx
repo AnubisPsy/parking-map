@@ -79,7 +79,7 @@ export function TrackDetail({ summary: s, color, mapTo }) {
         </div>
       </div>
 
-      <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))' }}>
+      <div className="grid-auto track-kpis" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))' }}>
         <StatTile label="Duración" value={formatMinutes(s.totalMinutes)} />
         <StatTile label="Distancia" value={formatKm(s.distanceKm)} />
         <StatTile label="Paradas" value={s.stops.length} />

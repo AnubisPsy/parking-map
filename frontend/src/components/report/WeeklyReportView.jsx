@@ -3,6 +3,7 @@ import { AlertTriangle, Clock, Timer, Zap } from 'lucide-react';
 import { formatDayRange } from '../../lib/format';
 import { countBy, countByDay, DAY_ORDER } from '../../lib/reportStats';
 import { useInView } from '../../hooks/useInView';
+import { TERMS } from '../../lib/terms';
 import DataTable from '../ui/DataTable';
 import { Skeleton } from '../ui/Skeleton';
 import { ColumnChart, TrendChart } from './charts';
@@ -71,10 +72,10 @@ function Summary({ report, stats }) {
   return (
     <div className="content">
       <div className="grid-auto" style={gridOf(150)}>
-        <StatTile icon={Zap} label="Caídas de voltaje" value={report.voltage_drops.length} />
-        <StatTile icon={AlertTriangle} label="Sin salida de yarda" value={report.non_deployed.length} />
-        <StatTile icon={Clock} label="Salidas tardías" value={report.late_departures.length} />
-        {hasRalentys && <StatTile icon={Timer} label="Ralentís (+30 min)" value={report.observations.length} />}
+        <StatTile icon={Zap} label="Caídas de voltaje" value={report.voltage_drops.length} hint={TERMS.voltage} />
+        <StatTile icon={AlertTriangle} label="Sin salida de yarda" value={report.non_deployed.length} hint={TERMS.nonDeployed} />
+        <StatTile icon={Clock} label="Salidas tardías" value={report.late_departures.length} hint={TERMS.late} />
+        {hasRalentys && <StatTile icon={Timer} label="Ralentís (+30 min)" value={report.observations.length} hint={TERMS.idle} />}
       </div>
 
       <div className="grid-auto" style={gridOf(340)}>
@@ -112,10 +113,10 @@ function DayContent({ report, day }) {
   return (
     <div className="content">
       <div className="grid-auto" style={gridOf(150)}>
-        <StatTile icon={Zap} label="Caídas de voltaje" value={voltageDrops.length} />
-        <StatTile icon={AlertTriangle} label="Sin salida de yarda" value={nonDeployed.length} />
-        <StatTile icon={Clock} label="Salidas tardías" value={lateDeparts.length} />
-        <StatTile icon={Timer} label="Ralentís (+30 min)" value={observations.length} />
+        <StatTile icon={Zap} label="Caídas de voltaje" value={voltageDrops.length} hint={TERMS.voltage} />
+        <StatTile icon={AlertTriangle} label="Sin salida de yarda" value={nonDeployed.length} hint={TERMS.nonDeployed} />
+        <StatTile icon={Clock} label="Salidas tardías" value={lateDeparts.length} hint={TERMS.late} />
+        <StatTile icon={Timer} label="Ralentís (+30 min)" value={observations.length} hint={TERMS.idle} />
       </div>
 
       {(obsByBranch.length > 0 || voltByBranch.length > 0) && (

@@ -5,6 +5,7 @@ import { useInView } from '../../hooks/useInView';
 import { branchColor } from '../../lib/colors';
 import { formatDateTime } from '../../lib/format';
 import AppHeader, { SharedHeader } from '../ui/AppHeader';
+import InfoTip from '../ui/InfoTip';
 
 // Sin `backTo` es una vista compartida: no enlaza a la parte privada de la app
 export function ReportHeader({ title, subtitle, backTo, expiresAt, children }) {
@@ -90,10 +91,11 @@ export function RankCard({ title, rows, limit = 8 }) {
   );
 }
 
-export function StatTile({ icon: Icon, label, value, text = false }) {
+// `hint`: definición del término, en un ícono de información junto a la etiqueta
+export function StatTile({ icon: Icon, label, value, text = false, hint }) {
   return (
     <div className="card stat">
-      <p className="stat-label">{Icon && <Icon size={14} />} {label}</p>
+      <p className="stat-label">{Icon && <Icon size={14} />} {label}{hint && <InfoTip term={label}>{hint}</InfoTip>}</p>
       <p className={text ? 'stat-value-text' : 'stat-value'} style={text ? { fontWeight: 600 } : undefined}>{value}</p>
     </div>
   );

@@ -11,6 +11,8 @@ import { explainError } from '../../lib/errors';
 import { showToast } from '../../lib/toast';
 import { StatTile } from '../report/parts';
 import LocationPreview from '../LocationPreview';
+import InfoTip from '../ui/InfoTip';
+import { TERMS } from '../../lib/terms';
 import { EmptyState } from '../ui/States';
 
 // Lista, resumen y tabla de paradas: los usa la página privada y la compartida
@@ -135,7 +137,7 @@ function StopsTable({ summary: s }) {
             <th scope="col">Llegada</th>
             <th scope="col">Salida</th>
             <th scope="col">Tiempo detenido</th>
-            <th scope="col">Traslado previo</th>
+            <th scope="col">Traslado previo <InfoTip term="Traslado previo">{TERMS.travel}</InfoTip></th>
             <th scope="col">Sucursal</th>
             <th scope="col">Ubicación</th>
           </tr>

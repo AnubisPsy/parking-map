@@ -4,7 +4,7 @@ import { MapPin } from 'lucide-react';
 import { useShareData } from '../api/queries';
 import LinkMessage from '../components/ui/LinkMessage';
 import { buildUnitColors } from '../lib/colors';
-import { formatDateTime, plural } from '../lib/format';
+import { plural } from '../lib/format';
 import { clipTracks, trackWindow } from '../lib/parkingGroups';
 import { prepareTracks } from '../lib/tracks';
 import { useParkingFilters } from '../hooks/useParkingFilters';
@@ -12,7 +12,7 @@ import { useTrackSelection } from '../hooks/useTrackSelection';
 import TracksPanel from '../components/parking/TracksPanel';
 import GroupedParkingList from '../components/parking/GroupedParkingList';
 import { DateRangeFilter, GroupPicker } from '../components/parking/SidebarControls';
-import { SharedHeader, sharedMapNav } from '../components/ui/AppHeader';
+import { SharedHeader, ShareNote, sharedMapNav } from '../components/ui/AppHeader';
 import { ListSkeleton, MapSkeleton } from '../components/ui/Skeleton';
 import MobileViewSwitch, { useMobileView } from '../components/ui/MobileViewSwitch';
 import { EmptyState, ErrorState, FullPageMessage } from '../components/ui/States';
@@ -88,14 +88,14 @@ function SharedMapView({ data, token }) {
   return (
     <div className="page">
       <SharedHeader nav={tracks.length > 0 ? sharedMapNav(token, search) : undefined}>
-        <p className="header-note"><span className="note-optional">Solo lectura · </span>Expira {formatDateTime(data.expires_at)}</p>
+        <ShareNote expiresAt={data.expires_at} />
       </SharedHeader>
 
       <div className="split" data-view={mobileView}>
         <aside className="sidebar" aria-label="Filtros y registros">
           <div className="sidebar-head">
             <div>
-              <h1 className="sidebar-title">Mapa compartido</h1>
+              <h1 className="sidebar-title">{data.unit_ids?.length === 1 ? `Mapa de ${data.unit_ids[0]}` : 'Mapa compartido'}</h1>
               <p className="small muted">
                 {shownParkings.length} {plural(shownParkings.length, 'registro')}
                 {hiddenCount > 0 && ` · ${hiddenCount} en recorridos desmarcados`}

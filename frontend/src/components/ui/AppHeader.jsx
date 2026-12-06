@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router-dom';
-import { BarChart2, Map as MapIcon, Route } from 'lucide-react';
+import { BarChart2, Eye, Map as MapIcon, Route } from 'lucide-react';
+import { formatDateTime } from '../../lib/format';
 
 export function Brand({ asLink = true }) {
   const content = (
@@ -30,6 +31,27 @@ export default function AppHeader({ children }) {
 
 // Encabezado de las vistas compartidas: sin navegación hacia la parte privada,
 // solo entre las secciones del mismo enlace (`nav`)
+// "hoy, 15:22", "mañana, 15:22" o la fecha completa: cuándo deja de abrir el enlace
+export function expiryText(iso, now = new Date()) {
+  const d = new Date(iso);
+  const days = Math.round((new Date(d.toDateString()) - new Date(now.toDateString())) / 86400000);
+  const time = d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false });
+  if (days === 0) return `hoy, ${time}`;
+  if (days === 1) return `mañana, ${time}`;
+  return `el ${formatDateTime(iso)}`;
+}
+
+// Aviso de toda vista compartida: es de solo lectura y cuándo vence. Siempre visible,
+// también en el teléfono, para que quien lo recibe sepa qué tiene en las manos.
+export function ShareNote({ expiresAt }) {
+  return (
+    <p className="header-note share-note">
+      <Eye size={13} aria-hidden="true" />
+      <span>Solo lectura{expiresAt && <> · vence {expiryText(expiresAt)}</>}</span>
+    </p>
+  );
+}
+
 export function SharedHeader({ nav, children }) {
   return (
     <header className="app-header">

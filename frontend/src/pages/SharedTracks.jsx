@@ -4,11 +4,11 @@ import { Download, Route } from 'lucide-react';
 import { useShareData } from '../api/queries';
 import LinkMessage from '../components/ui/LinkMessage';
 import { buildUnitColors, NEUTRAL } from '../lib/colors';
-import { formatDateTime, plural } from '../lib/format';
+import { plural } from '../lib/format';
 import { clipTracks, localDateKey, stopInWindow } from '../lib/parkingGroups';
 import { summarizeTrack } from '../lib/trackSummary';
 import { downloadTracks, TrackDetail, TrackList } from '../components/tracks/TrackReport';
-import { SharedHeader } from '../components/ui/AppHeader';
+import { SharedHeader, ShareNote } from '../components/ui/AppHeader';
 import { Skeleton } from '../components/ui/Skeleton';
 import { EmptyState, ErrorState, FullPageMessage } from '../components/ui/States';
 
@@ -68,7 +68,7 @@ export function SharedTracksView({ data, nav, win }) {
   return (
     <div className="page">
       <SharedHeader nav={nav}>
-        <p className="header-note"><span className="note-optional">Solo lectura · </span>Expira {formatDateTime(data.expires_at)}</p>
+        <ShareNote expiresAt={data.expires_at} />
       </SharedHeader>
 
       <section className="page-head" aria-label="Encabezado de la página">

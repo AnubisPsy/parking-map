@@ -3,8 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import { ResponsiveContainer } from 'recharts';
 import { useInView } from '../../hooks/useInView';
 import { branchColor } from '../../lib/colors';
-import { formatDateTime } from '../../lib/format';
-import AppHeader, { SharedHeader } from '../ui/AppHeader';
+import AppHeader, { SharedHeader, ShareNote } from '../ui/AppHeader';
 import InfoTip from '../ui/InfoTip';
 
 // Sin `backTo` es una vista compartida: no enlaza a la parte privada de la app
@@ -13,7 +12,7 @@ export function ReportHeader({ title, subtitle, backTo, expiresAt, children }) {
     <>
       {backTo ? <AppHeader /> : (
         <SharedHeader>
-          <p className="header-note">{expiresAt ? <><span className="note-optional">Solo lectura · </span>Válido hasta {formatDateTime(expiresAt)}</> : 'Solo lectura'}</p>
+          <ShareNote expiresAt={expiresAt} />
         </SharedHeader>
       )}
       <section className="page-head" aria-label="Encabezado de la página">

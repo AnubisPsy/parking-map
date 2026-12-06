@@ -22,7 +22,8 @@ const COLUMN = {
 };
 
 // Cuerpo del reporte semanal, común a la vista privada y al enlace compartido.
-export default function WeeklyReportView({ report, backTo, expiresAt, actions }) {
+// `previous`: cifras del reporte semanal anterior (solo en la vista privada).
+export default function WeeklyReportView({ report, backTo, expiresAt, actions, previous }) {
   const [activeTab, setActiveTab] = useState('resumen');
 
   const stats = useMemo(() => ({
@@ -58,7 +59,7 @@ export default function WeeklyReportView({ report, backTo, expiresAt, actions })
 
       <main className="scroll-body" tabIndex={0}>
         {activeTab === 'resumen' ? (
-          <Summary report={report} stats={stats} />
+          <Summary report={report} stats={stats} previous={previous} />
         ) : (
           <DayContent key={activeTab} report={report} day={activeTab} />
         )}
@@ -67,15 +68,15 @@ export default function WeeklyReportView({ report, backTo, expiresAt, actions })
   );
 }
 
-function Summary({ report, stats }) {
+function Summary({ report, stats, previous }) {
   const hasRalentys = stats.ralentysByDay.some((d) => d.count > 0);
   return (
     <div className="content">
       <div className="grid-auto" style={gridOf(150)}>
-        <StatTile icon={Zap} label="Caídas de voltaje" value={report.voltage_drops.length} hint={TERMS.voltage} />
-        <StatTile icon={AlertTriangle} label="Sin salida de yarda" value={report.non_deployed.length} hint={TERMS.nonDeployed} />
-        <StatTile icon={Clock} label="Salidas tardías" value={report.late_departures.length} hint={TERMS.late} />
-        {hasRalentys && <StatTile icon={Timer} label="Ralentís (+30 min)" value={report.observations.length} hint={TERMS.idle} />}
+        <StatTile icon={Zap} label="Caídas de voltaje" value={report.voltage_drops.length} hint={TERMS.voltage} previous={previous?.voltage_drops} />
+        <StatTile icon={AlertTriangle} label="Sin salida de yarda" value={report.non_deployed.length} hint={TERMS.nonDeployed} previous={previous?.non_deployed} />
+        <StatTile icon={Clock} label="Salidas tardías" value={report.late_departures.length} hint={TERMS.late} previous={previous?.late_departures} />
+        {hasRalentys && <StatTile icon={Timer} label="Ralentís (+30 min)" value={report.observations.length} hint={TERMS.idle} previous={previous?.observations || undefined} />}
       </div>
 
       <div className="grid-auto" style={gridOf(340)}>

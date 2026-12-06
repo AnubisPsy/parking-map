@@ -11,7 +11,8 @@ import { EmptyState } from '../components/ui/States';
 const ReportShareModal = lazy(() => import('../components/report/ReportShareModal'));
 
 // Se usa desde la vista privada (`id`) y desde el enlace compartido (`shared`, sin navegación ni botón de compartir)
-export default function InfractionDetail({ report, id, expiresAt, shared = false }) {
+// `previous`: cifras del reporte de infracciones anterior (solo en la vista privada)
+export default function InfractionDetail({ report, id, expiresAt, shared = false, previous }) {
   const [activeTab, setActiveTab] = useState('resumen');
   const [showShareModal, setShowShareModal] = useState(false);
   // Filtro con el que se abre la tabla desde una tarjeta del resumen
@@ -68,7 +69,7 @@ export default function InfractionDetail({ report, id, expiresAt, shared = false
         {activeTab === 'resumen' && (
           <div className="content">
             <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))' }}>
-              <StatTile icon={AlertOctagon} label="Total de infracciones" value={infractions.length} />
+              <StatTile icon={AlertOctagon} label="Total de infracciones" value={infractions.length} previous={previous?.infractions} against="el reporte anterior" />
               <StatTile icon={Truck} label="Unidades involucradas" value={uniqueVehicles} />
               <StatTile icon={Gauge} label="Velocidad máxima" value={`${maxSpeed} km/h`} />
               <StatTile icon={TriangleAlert} label="Más frecuente" value={byType[0]?.name || '—'} text />

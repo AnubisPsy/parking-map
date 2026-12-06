@@ -104,12 +104,28 @@ export function RankCard({ title, rows, limit = 8, onSelect, onMore }) {
   );
 }
 
-// `hint`: definición del término, en un ícono de información junto a la etiqueta
-export function StatTile({ icon: Icon, label, value, text = false, hint }) {
+// Cambio frente al reporte anterior. Todas estas cifras son incidencias: subir es peor.
+function StatDelta({ value, previous, against }) {
+  const diff = value - previous;
+  const trend = diff > 0 ? 'up' : diff < 0 ? 'down' : 'flat';
+  const text = diff === 0
+    ? `Igual que ${against}`
+    : `${Math.abs(diff)} ${diff > 0 ? 'más' : 'menos'} que ${against} (${previous})`;
+  return (
+    <p className="stat-delta" data-trend={trend}>
+      <span aria-hidden="true">{trend === 'up' ? '▲' : trend === 'down' ? '▼' : '='}</span> {text}
+    </p>
+  );
+}
+
+// `hint`: definición del término, en un ícono de información junto a la etiqueta.
+// `previous`: la misma cifra en el reporte anterior (`against` dice cuál), para compararla.
+export function StatTile({ icon: Icon, label, value, text = false, hint, previous, against = 'la semana anterior' }) {
   return (
     <div className="card stat">
       <p className="stat-label">{Icon && <Icon size={14} />} {label}{hint && <InfoTip term={label}>{hint}</InfoTip>}</p>
       <p className={text ? 'stat-value-text' : 'stat-value'} style={text ? { fontWeight: 600 } : undefined}>{value}</p>
+      {previous != null && <StatDelta value={value} previous={previous} against={against} />}
     </div>
   );
 }

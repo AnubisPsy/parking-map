@@ -518,6 +518,9 @@ select.input { cursor: pointer; }
 .stat { padding: 14px 16px; }
 .stat-label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-3); }
 .stat-value { margin-top: 2px; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+.stat-delta { margin-top: 4px; font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.stat-delta[data-trend='up'] > span { color: var(--danger); }
+.stat-delta[data-trend='down'] > span { color: var(--success); }
 .stat-value-text { font-size: 15px; line-height: 1.35; letter-spacing: -0.005em; margin-top: 6px; overflow-wrap: anywhere; }
 
 /* Barras clasificadas: valores siempre visibles, sin depender del color ni del tooltip */

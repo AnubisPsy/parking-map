@@ -2,6 +2,7 @@ import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { MapContainer, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import MapTypePicker, { MAP_TYPES } from './MapTypePicker';
+import { usePref } from '../lib/prefs';
 import ParkingLayer from './ParkingLayer';
 import MapUnmountGuard from './MapUnmountGuard';
 import { usePlayback, TrackStaticLayers, TrackDynamicLayers, PlaybackPanel, parkedStopIds, playerInset } from './TrackPlayback';
@@ -51,6 +52,8 @@ function FitBounds({ parkings, tracks, playerReady }) {
 
 // `tracks` llega ya preparado con prepareTracks() (puntos en ms, color y paradas)
 // `viewKey`: cambia cuando cambia lo que se está viendo y reinicia la reproducción
+const isMapType = (id) => MAP_TYPES.some((t) => t.id === id);
+
 export default function MapView({ parkings: latestParkings, unitColors: latestColors, highlightId, onMarkerClick, tracks: latestTracks = NO_TRACKS, viewKey: latestViewKey = '' }) {
   // Con muchos marcadores Leaflet tarda en actualizarse: la lista responde primero y el mapa después
   const parkings = useDeferredValue(latestParkings);
@@ -58,7 +61,7 @@ export default function MapView({ parkings: latestParkings, unitColors: latestCo
   const tracks = useDeferredValue(latestTracks);
   // Diferido junto con los recorridos, para reiniciar ya con el rango nuevo
   const viewKey = useDeferredValue(latestViewKey);
-  const [mapType, setMapType] = useState('hybrid');
+  const [mapType, setMapType] = usePref('mapType', 'hybrid', isMapType);
   const playback = usePlayback(tracks, viewKey);
   const [followId, setFollowId] = useState(null);
   const [showRoute, setShowRoute] = useState(true);

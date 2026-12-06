@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { formatDayShort, formatMinutes, formatTime } from '../lib/format';
 import { localDateKey } from '../lib/parkingGroups';
+import { usePref } from '../lib/prefs';
 
 const SPEEDS = [1, 10, 30, 60, 120, 300, 600];
 
@@ -85,7 +86,7 @@ export function usePlayback(tracks, viewKey) {
 
   const [time, setTime] = useState(null);
   const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState(60);
+  const [speed, setSpeed] = usePref('playbackSpeed', 60, (s) => SPEEDS.includes(s));
   const timeRef = useRef(null);
 
   // Al cambiar los recorridos visibles: conservar el instante si sigue en rango,

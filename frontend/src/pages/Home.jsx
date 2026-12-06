@@ -1,4 +1,5 @@
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   FileSpreadsheet, Link2, List, MapPin, MoreHorizontal, PencilLine, Plus, Route, Share2, Trash2,
 } from 'lucide-react';
@@ -13,7 +14,8 @@ import {
 } from '../api/queries';
 import { buildUnitColors } from '../lib/colors';
 import { plural } from '../lib/format';
-import { clipTracks, trackWindow } from '../lib/parkingGroups';
+import { clipTracks, GROUP_OPTIONS, trackWindow } from '../lib/parkingGroups';
+import { readPref, writePref } from '../lib/prefs';
 import { prepareTracks } from '../lib/tracks';
 import { useParkingFilters } from '../hooks/useParkingFilters';
 import { useTrackSelection } from '../hooks/useTrackSelection';
@@ -58,6 +60,22 @@ function hiddenNote(hidden) {
 }
 
 const willDelete = (n) => (n === 1 ? 'Se eliminará el único registro' : `Se eliminarán los ${n} registros`);
+const isGroupBy = (id) => GROUP_OPTIONS.some((o) => o.id === id);
+const VIEW_PARAMS = ['groupBy', 'from', 'to', 'open'];
+
+// La vista llega en la dirección (un enlace guardado o compartido) o, si no, se usa la
+// agrupación que se eligió la última vez. Sin `groupBy` en la dirección es "Unidad".
+function initialView(params) {
+  if (!VIEW_PARAMS.some((k) => params.has(k))) return { groupBy: readPref('groupBy', 'unit', isGroupBy) };
+  const groupBy = params.get('groupBy');
+  return {
+    groupBy: isGroupBy(groupBy) ? groupBy : 'unit',
+    from: params.get('from'),
+    to: params.get('to'),
+    open: params.get('open'),
+  };
+}
+
 const deleted = (n) => (n === 1 ? '1 registro eliminado' : `${n} registros eliminados`);
 
 export default function Home() {
@@ -86,8 +104,26 @@ export default function Home() {
   // Las unidades que solo tienen recorrido (sin estacionamientos) también reciben color
   const unitColors = useMemo(() => buildUnitColors([...parkings, ...tracks]), [parkings, tracks]);
   const hiddenCount = parkings.length - shownParkings.length;
-  const filters = useParkingFilters(shownParkings, unitColors);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [startView] = useState(() => initialView(searchParams));
+  const filters = useParkingFilters(shownParkings, unitColors, startView);
   const { groupBy, groups, visibleParkings, groupFiltered, highlightId, setHighlightId } = filters;
+
+  // La dirección refleja lo que se ve: se puede guardar, recargar o volver a ella
+  useEffect(() => {
+    writePref('groupBy', groupBy);
+    const view = {
+      groupBy: groupBy === 'unit' ? null : groupBy,
+      from: filters.appliedFrom,
+      to: filters.appliedTo,
+      open: filters.filterKey === 'all' ? null : filters.filterKey,
+    };
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      VIEW_PARAMS.forEach((k) => (view[k] ? next.set(k, view[k]) : next.delete(k)));
+      return next.toString() === prev.toString() ? prev : next;
+    }, { replace: true });
+  }, [groupBy, filters.appliedFrom, filters.appliedTo, filters.filterKey, setSearchParams]);
 
   // Abrir un día o una unidad en la lista, o elegir fechas, recorta la ruta y el reproductor
   const trackWin = useMemo(

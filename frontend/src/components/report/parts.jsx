@@ -64,7 +64,9 @@ export function ChartCard({ title, children, height = 260 }) {
 
 // Categorías clasificadas de mayor a menor con su valor siempre visible. Cuando hay
 // demasiadas se muestran las primeras y el resto queda indicado.
-export function RankCard({ title, rows, limit = 8 }) {
+// `onSelect(row)` (opcional) vuelve cada fila un enlace, p. ej. a la tabla ya filtrada;
+// `onMore` lleva a ver el resto.
+export function RankCard({ title, rows, limit = 8, onSelect, onMore }) {
   const shown = rows.slice(0, limit);
   const hidden = rows.length - shown.length;
   const max = Math.max(1, ...rows.map((r) => r.count));
@@ -73,20 +75,31 @@ export function RankCard({ title, rows, limit = 8 }) {
       <h2 className="card-title">{title}</h2>
       {rows.length === 0 ? <p className="small muted">Sin datos</p> : (
         <ul className="bar-list">
-          {shown.map((row) => (
-            <li key={row.name}>
-              <div className="bar-row-head">
-                <span className="truncate" title={row.name}>{row.name}</span>
-                <span className="bar-row-value">{row.count}</span>
-              </div>
-              <div className="bar-track" aria-hidden="true">
-                <div className="bar-fill" style={{ width: `${(row.count / max) * 100}%` }} />
-              </div>
-            </li>
-          ))}
+          {shown.map((row) => {
+            const body = (
+              <>
+                <div className="bar-row-head">
+                  <span className="truncate" title={row.name}>{row.name}</span>
+                  <span className="bar-row-value">{row.count}</span>
+                </div>
+                <div className="bar-track" aria-hidden="true">
+                  <div className="bar-fill" style={{ width: `${(row.count / max) * 100}%` }} />
+                </div>
+              </>
+            );
+            return (
+              <li key={row.name}>
+                {onSelect
+                  ? <button className="bar-row-btn" onClick={() => onSelect(row)} title={`Ver ${row.name} en la tabla`}>{body}</button>
+                  : body}
+              </li>
+            );
+          })}
         </ul>
       )}
-      {hidden > 0 && <p className="small muted" style={{ marginTop: 10 }}>y {hidden} más</p>}
+      {hidden > 0 && (onMore
+        ? <button className="link-btn" style={{ marginTop: 8 }} onClick={onMore}>Ver {hidden} más en la tabla →</button>
+        : <p className="small muted" style={{ marginTop: 10 }}>y {hidden} más</p>)}
     </section>
   );
 }

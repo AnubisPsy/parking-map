@@ -14,6 +14,12 @@ const ReportShareModal = lazy(() => import('../components/report/ReportShareModa
 export default function InfractionDetail({ report, id, expiresAt, shared = false }) {
   const [activeTab, setActiveTab] = useState('resumen');
   const [showShareModal, setShowShareModal] = useState(false);
+  // Filtro con el que se abre la tabla desde una tarjeta del resumen
+  const [tableFilter, setTableFilter] = useState({});
+  const openTable = (filter = {}) => {
+    setTableFilter(filter);
+    setActiveTab('tabla');
+  };
 
   const infractions = report.infractions;
 
@@ -28,8 +34,10 @@ export default function InfractionDetail({ report, id, expiresAt, shared = false
   const byVehicle = useMemo(() => {
     const labelled = infractions.map((i) => ({
       name: i.vehicle_num ? `${i.vehicle_num} (${i.plate})` : i.plate,
+      plate: i.plate,
     }));
-    return countBy(labelled, 'name', 'name');
+    const plates = new Map(labelled.map((l) => [l.name, l.plate]));
+    return countBy(labelled, 'name', 'name').map((r) => ({ ...r, plate: plates.get(r.name) }));
   }, [infractions]);
   const uniqueVehicles = useMemo(() => new Set(infractions.map((i) => i.plate).filter(Boolean)).size, [infractions]);
   const maxSpeed = useMemo(() => infractions.reduce((max, i) => Math.max(max, i.velocidad || 0), 0), [infractions]);
@@ -54,7 +62,7 @@ export default function InfractionDetail({ report, id, expiresAt, shared = false
         )}
       </ReportHeader>
 
-      <ReportTabs tabs={tabs} active={activeTab} onChange={setActiveTab} />
+      <ReportTabs tabs={tabs} active={activeTab} onChange={(tab) => (tab === 'tabla' ? openTable() : setActiveTab(tab))} />
 
       <main className="scroll-body" tabIndex={0}>
         {activeTab === 'resumen' && (
@@ -71,16 +79,16 @@ export default function InfractionDetail({ report, id, expiresAt, shared = false
             </ChartCard>
 
             <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))' }}>
-              <RankCard title="Por tipo" rows={byType} />
-              <RankCard title="Por sucursal" rows={byBranch} />
-              <RankCard title="Unidades con más infracciones" rows={byVehicle} limit={10} />
+              <RankCard title="Por tipo" rows={byType} onSelect={(r) => openTable({ type: r.name })} onMore={() => openTable()} />
+              <RankCard title="Por sucursal" rows={byBranch} onSelect={(r) => openTable({ sucursal: r.name })} onMore={() => openTable()} />
+              <RankCard title="Unidades con más infracciones" rows={byVehicle} limit={10} onSelect={(r) => openTable({ plate: r.plate })} onMore={() => openTable()} />
             </div>
           </div>
         )}
 
         {activeTab === 'tabla' && (
           <div className="content" style={{ maxWidth: 1180 }}>
-            <InfractionTable infractions={infractions} />
+            <InfractionTable key={JSON.stringify(tableFilter)} infractions={infractions} initial={tableFilter} />
           </div>
         )}
       </main>
@@ -104,9 +112,10 @@ const TABLE_COLUMNS = [
   { key: 'fecha', label: 'Fecha', width: 170 },
 ];
 
-function InfractionTable({ infractions }) {
-  const [sucursal, setSucursal] = useState('');
-  const [type, setType] = useState('');
+function InfractionTable({ infractions, initial = {} }) {
+  const [sucursal, setSucursal] = useState(initial.sucursal || '');
+  const [type, setType] = useState(initial.type || '');
+  const [plate, setPlate] = useState(initial.plate || '');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const appliedFrom = useDebouncedValue(dateFrom);
@@ -114,20 +123,27 @@ function InfractionTable({ infractions }) {
 
   const branches = useMemo(() => [...new Set(infractions.map((i) => i.sucursal).filter(Boolean))].sort(), [infractions]);
   const types = useMemo(() => [...new Set(infractions.map((i) => i.infraccion).filter(Boolean))].sort(), [infractions]);
+  const vehicles = useMemo(() => {
+    const byPlate = new Map();
+    infractions.forEach((i) => { if (i.plate && !byPlate.has(i.plate)) byPlate.set(i.plate, i.vehicle_num ? `${i.vehicle_num} (${i.plate})` : i.plate); });
+    return [...byPlate].sort((a, b) => a[1].localeCompare(b[1], 'es', { numeric: true }));
+  }, [infractions]);
 
   const filtered = useMemo(() => infractions.filter((i) => {
     if (sucursal && i.sucursal !== sucursal) return false;
     if (type && i.infraccion !== type) return false;
+    if (plate && i.plate !== plate) return false;
     if (appliedFrom && i.date && i.date < appliedFrom) return false;
     if (appliedTo && i.date && i.date > appliedTo) return false;
     return true;
-  }), [infractions, sucursal, type, appliedFrom, appliedTo]);
+  }), [infractions, sucursal, type, plate, appliedFrom, appliedTo]);
 
-  const hasFilters = sucursal || type || dateFrom || dateTo;
+  const hasFilters = sucursal || type || plate || dateFrom || dateTo;
 
   function clearFilters() {
     setSucursal('');
     setType('');
+    setPlate('');
     setDateFrom('');
     setDateTo('');
   }
@@ -144,6 +160,10 @@ function InfractionTable({ infractions }) {
         <select value={type} onChange={(e) => setType(e.target.value)} className="input input-sm" aria-label="Filtrar por infracción">
           <option value="">Todas las infracciones</option>
           {types.map((t) => <option key={t} value={t}>{t}</option>)}
+        </select>
+        <select value={plate} onChange={(e) => setPlate(e.target.value)} className="input input-sm" aria-label="Filtrar por unidad">
+          <option value="">Todas las unidades</option>
+          {vehicles.map(([p, label]) => <option key={p} value={p}>{label}</option>)}
         </select>
         <label>
           Desde

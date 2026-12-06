@@ -283,19 +283,7 @@ select.input { cursor: pointer; }
   flex-shrink: 0;
 }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; letter-spacing: -0.01em; text-decoration: none; color: var(--ink); white-space: nowrap; border-radius: var(--radius-sm); }
-.brand-mark {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  background: var(--accent);
-  border-radius: 8px;
-  color: white;
-  font-weight: 700;
-  font-size: 15px;
-  flex-shrink: 0;
-}
+.brand-mark { flex-shrink: 0; display: block; }
 .app-nav { display: flex; gap: 2px; }
 .app-nav a {
   display: flex;

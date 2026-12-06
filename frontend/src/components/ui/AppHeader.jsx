@@ -5,7 +5,12 @@ import { formatDateTime } from '../../lib/format';
 export function Brand({ asLink = true }) {
   const content = (
     <>
-      <span className="brand-mark" aria-hidden="true">P</span>
+      {/* El mismo pin que marca cada parada en el mapa */}
+      <svg className="brand-mark" width="24" height="30" viewBox="-2 -2 32 40" aria-hidden="true">
+        <path d="M14 0C6.268 0 0 6.268 0 14c0 9.9 12.43 21.49 12.96 22.01a1.4 1.4 0 002.08 0C15.57 35.49 28 23.9 28 14 28 6.268 21.732 0 14 0z" fill="var(--accent)" />
+        <circle cx="14" cy="14" r="9" fill="white" />
+        <text x="14" y="18.8" textAnchor="middle" fontFamily="Arial, sans-serif" fontSize="13.5" fontWeight="700" fill="var(--accent)">P</text>
+      </svg>
       <span className="brand-name">Parking Map</span>
     </>
   );

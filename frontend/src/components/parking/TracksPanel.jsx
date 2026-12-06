@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronDown, Trash2 } from 'lucide-react';
+import { ArrowRight, ChevronDown, Route as RouteIcon, Trash2 } from 'lucide-react';
 import { NEUTRAL } from '../../lib/colors';
 import { formatSpan, plural } from '../../lib/format';
 import { dayLabel, localDateKey, stopInWindow } from '../../lib/parkingGroups';
@@ -29,7 +29,8 @@ function emptyMessage(view) {
 // Selector de qué recorridos GPS se trazan en el mapa
 // `onDelete` es opcional (el mapa compartido es de solo lectura); `stopsTo`: a dónde lleva "Tabla de paradas".
 // `parkings`: todos los estacionamientos, para contar las paradas de cada recorrido.
-export default function TracksPanel({ tracks, parkings, view, onGroupByDate, selectedCount, isSelected, unitColors, onToggle, onSetAll, onDelete, stopsTo = '/recorridos' }) {
+// `onShowRoute`: marca los recorridos que se ven y lleva al mapa, en un toque.
+export default function TracksPanel({ tracks, parkings, view, onGroupByDate, selectedCount, isSelected, unitColors, onToggle, onSetAll, onDelete, onShowRoute, stopsTo = '/recorridos' }) {
   // En móvil arranca cerrado para dejar espacio a la lista de registros
   const [open, setOpen] = useState(() => !window.matchMedia('(max-width: 820px)').matches);
   const label = viewLabel(view);
@@ -51,6 +52,12 @@ export default function TracksPanel({ tracks, parkings, view, onGroupByDate, sel
           <span className="badge">{selectedCount}/{tracks.length}</span>
           <ChevronDown size={14} color="var(--ink-3)" style={{ transform: open ? 'rotate(180deg)' : undefined, transition: 'transform 0.15s' }} />
         </button>
+        {/* Panel cerrado y nada marcado (así arranca en el teléfono): un toque marca y lleva al mapa */}
+        {onShowRoute && !open && tracks.length > 0 && selectedCount === 0 && (
+          <button onClick={onShowRoute} className="btn btn-primary show-route-btn">
+            <RouteIcon size={14} aria-hidden="true" /> Ver ruta
+          </button>
+        )}
         {open && tracks.length > 0 && (
           <div className="row" style={{ gap: 2 }}>
             <button onClick={() => onSetAll(true)} className="link-btn">Todos</button>

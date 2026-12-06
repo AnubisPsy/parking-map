@@ -125,6 +125,7 @@ function SharedMapView({ data, token }) {
               onToggle={trackSelection.toggle}
               onSetAll={(visible) => trackSelection.setMany(panelTracks.map((t) => t.id), visible)}
               stopsTo={sharedMapNav(token, search)[1].to}
+              onShowRoute={() => { trackSelection.setMany(panelTracks.map((t) => t.id), true); setMobileView('map'); }}
             />
           )}
           {parkings.length === 0 ? (

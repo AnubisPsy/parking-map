@@ -395,6 +395,7 @@ select.input { cursor: pointer; }
   flex-shrink: 0;
 }
 
+.show-route-btn { min-height: 30px; padding: 0 10px; font-size: 12px; gap: 5px; flex-shrink: 0; }
 .track-table-link {
   text-decoration: none;
   display: flex; align-items: center; gap: 4px;

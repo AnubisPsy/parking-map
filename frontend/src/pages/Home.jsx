@@ -275,6 +275,7 @@ export default function Home() {
               onSetAll={setAllTracks}
               onDelete={handleDeleteTrack}
               stopsTo={stopsLink(rangeTracks, trackSelection.isSelected)}
+              onShowRoute={() => { setAllTracks(true); setMobileView('map'); }}
             />
           )}
 

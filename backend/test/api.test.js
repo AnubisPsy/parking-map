@@ -139,6 +139,21 @@ describe('recorridos', () => {
     assert.equal(db.getParkings().length, 1);
   });
 
+  test('importar el recorrido reemplaza las mismas paradas importadas antes por separado', async () => {
+    const loose = { unit_id: 'V-1', latitude: 15.7, longitude: -86.8, parking_start: '2026-10-01T10:05:00.000Z' };
+    const same = await request(app).post('/api/parkings').send(loose);
+    const otherUnit = await request(app).post('/api/parkings').send({ ...loose, unit_id: 'V-2' });
+    const otherTime = await request(app).post('/api/parkings').send({ ...loose, parking_start: '2026-10-01T11:00:00Z' });
+    const manual = await request(app).post('/api/parkings').send(validParking);
+
+    const { body } = await request(app).post('/api/tracks').send(track);
+    assert.deepEqual(body.replaced_parking_ids, [same.body.id]);
+    const ids = db.getParkings().map((p) => p.id);
+    assert.ok(!ids.includes(same.body.id));
+    for (const kept of [otherUnit, otherTime, manual]) assert.ok(ids.includes(kept.body.id));
+    assert.equal(db.getParkings().filter((p) => p.track_id === body.track.id).length, 1);
+  });
+
   test('eliminar el recorrido elimina sus paradas', async () => {
     const { body } = await request(app).post('/api/tracks').send(track);
     await request(app).post('/api/parkings').send(validParking);

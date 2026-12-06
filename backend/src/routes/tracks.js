@@ -42,15 +42,22 @@ router.post('/', validate(trackBody), (req, res) => {
   let parkings = db.getParkings();
 
   const existing = tracks.find((t) => t.unit_id === unitId && t.start === start && t.end === end);
+  if (existing) tracks = tracks.filter((t) => t.id !== existing.id);
+
+  // Las paradas de este archivo que ya estaban sueltas (de cuando paradas y recorridos se
+  // importaban por separado) también se reemplazan: misma unidad y misma hora de llegada.
+  const stopTime = (value) => {
+    const ms = new Date(value).getTime();
+    return Number.isNaN(ms) ? null : ms;
+  };
+  const incomingStarts = new Set(stops.map((s) => stopTime(s?.parking_start)).filter((ms) => ms !== null));
   const replacedParkingIds = [];
-  if (existing) {
-    tracks = tracks.filter((t) => t.id !== existing.id);
-    parkings = parkings.filter((p) => {
-      if (p.track_id !== existing.id) return true;
-      replacedParkingIds.push(p.id);
-      return false;
-    });
-  }
+  parkings = parkings.filter((p) => {
+    const replaced = (existing && p.track_id === existing.id)
+      || (!p.track_id && p.unit_id === unitId && incomingStarts.has(stopTime(p.parking_start)));
+    if (replaced) replacedParkingIds.push(p.id);
+    return !replaced;
+  });
 
   const track = {
     id: randomUUID(),

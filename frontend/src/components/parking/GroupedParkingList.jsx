@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { ChevronDown, Trash2 } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
+import RowDelete from '../ui/RowDelete';
 import { ALL_LABEL, filterByDateRange } from '../../lib/parkingGroups';
 import { NEUTRAL } from '../../lib/colors';
 import { formatDateTime, formatDuration } from '../../lib/format';
@@ -168,15 +169,12 @@ function GroupRow({ row, showDot, onToggle, onDelete }) {
         <ChevronDown size={15} className="chevron" />
       </button>
       {onDelete && !level && (
-        <button
-          onClick={() => onDelete(group)}
-          className="icon-btn icon-btn-danger hover-reveal"
+        <RowDelete
+          onDelete={() => onDelete(group)}
           style={{ marginRight: 4 }}
-          aria-label={`Eliminar registros de ${group.label}`}
+          label={`Eliminar registros de ${group.label}`}
           title={`Eliminar registros de ${group.label}`}
-        >
-          <Trash2 size={14} />
-        </button>
+        />
       )}
     </div>
   );
@@ -207,14 +205,7 @@ function ParkingItem({ row, highlighted, onSelect, onDelete }) {
       </button>
       {onDelete && (
         <div className="row-actions">
-          <button
-            onClick={() => onDelete(p.id)}
-            className="icon-btn icon-btn-danger hover-reveal"
-            aria-label={`Eliminar registro ${index + 1}`}
-            title="Eliminar"
-          >
-            <Trash2 size={14} />
-          </button>
+          <RowDelete onDelete={() => onDelete(p.id)} label={`Eliminar registro ${index + 1}`} />
         </div>
       )}
     </div>

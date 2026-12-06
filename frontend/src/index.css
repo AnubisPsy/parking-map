@@ -446,7 +446,8 @@ select.input { cursor: pointer; }
 .item-sub { display: flex; align-items: center; gap: 4px; margin-top: 1px; padding-left: 16px; font-size: 12px; color: var(--ink-3); }
 .row-actions { display: flex; padding: 4px 4px 0 0; flex-shrink: 0; }
 .hover-reveal { opacity: 0; transition: opacity 0.1s; }
-.list-row:hover .hover-reveal, .list-row:focus-within .hover-reveal, .hover-reveal:focus-visible { opacity: 1; }
+.list-row:hover .hover-reveal, .list-row:focus-within .hover-reveal, .track-row:hover .hover-reveal, .track-row:focus-within .hover-reveal, .hover-reveal:focus-visible { opacity: 1; }
+.row-delete-confirm { min-height: 32px; padding: 0 10px; font-size: 12px; gap: 5px; flex-shrink: 0; }
 @media (hover: none) { .hover-reveal { opacity: 1; } }
 
 /* ── Reportes ─────────────────────────────────────────────────── */

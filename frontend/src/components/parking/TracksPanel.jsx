@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronDown, Route as RouteIcon, Trash2 } from 'lucide-react';
+import { ArrowRight, ChevronDown, Route as RouteIcon } from 'lucide-react';
+import RowDelete from '../ui/RowDelete';
 import { NEUTRAL } from '../../lib/colors';
 import { formatSpan, plural } from '../../lib/format';
 import { dayLabel, localDateKey, stopInWindow } from '../../lib/parkingGroups';
@@ -94,14 +95,7 @@ export default function TracksPanel({ tracks, parkings, view, onGroupByDate, sel
                 </span>
               </label>
               {onDelete && (
-              <button
-                onClick={() => onDelete(t)}
-                className="icon-btn icon-btn-danger"
-                aria-label={`Eliminar recorrido de ${t.unit_id}`}
-                title="Eliminar recorrido"
-              >
-                <Trash2 size={14} />
-              </button>
+              <RowDelete onDelete={() => onDelete(t)} label={`Eliminar recorrido de ${t.unit_id}`} title="Eliminar recorrido" />
               )}
             </div>
           ))}

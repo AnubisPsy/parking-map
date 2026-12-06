@@ -80,7 +80,8 @@ export default function MapView({ parkings: latestParkings, unitColors: latestCo
   }, [parkings]);
 
   return (
-    <div style={{ position: 'relative', height: '100%', width: '100%' }}>
+    // data-playback-scope: los atajos del reproductor funcionan con el foco en el mapa o en el reproductor
+    <div data-playback-scope style={{ position: 'relative', height: '100%', width: '100%' }}>
       <MapContainer
         center={center}
         zoom={12}

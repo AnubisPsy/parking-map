@@ -331,9 +331,6 @@ export function PlaybackPanel({ tracks, playback, followId, setFollowId, showRou
     [tracks],
   );
 
-  if (!range || time == null) return null;
-  const span = Math.max(1, range.max - range.min);
-
   function jump(list, dir) {
     setPlaying(false);
     const target = dir > 0
@@ -341,6 +338,40 @@ export function PlaybackPanel({ tracks, playback, followId, setFollowId, showRou
       : [...list].reverse().find(ms => ms < time - 500);
     seek(target ?? (dir > 0 ? range.max : range.min));
   }
+
+  // Atajos: Espacio reproduce/pausa, ←/→ punto anterior/siguiente, Mayús+←/→ parada,
+  // F sigue a la unidad. Solo con el foco en el mapa o en el reproductor; sobre el mapa,
+  // las flechas solas lo siguen desplazando.
+  const keys = useRef(null);
+  keys.current = { ready: range != null && time != null, jump, togglePlay, pointTimes, stopTimes, tracks, followId, setFollowId };
+  useEffect(() => {
+    function onKeyDown(e) {
+      const k = keys.current;
+      if (!k.ready || e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target;
+      if (!(target instanceof Element) || !target.closest('[data-playback-scope]')) return;
+      const tag = target.tagName;
+      if (tag === 'SELECT' || tag === 'TEXTAREA' || (tag === 'INPUT' && target.type !== 'range')) return;
+      const onMap = !target.closest('.player');
+      if (e.key === ' ') {
+        if (tag === 'BUTTON') return; // el botón enfocado responde por sí mismo
+        e.preventDefault();
+        k.togglePlay();
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        if (onMap && !e.shiftKey) return;
+        e.preventDefault();
+        k.jump(e.shiftKey ? k.stopTimes : k.pointTimes, e.key === 'ArrowRight' ? 1 : -1);
+      } else if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        k.setFollowId(k.followId ? null : k.tracks[0].id);
+      }
+    }
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  if (!range || time == null) return null;
+  const span = Math.max(1, range.max - range.min);
 
   if (minimized) {
     return (
@@ -385,7 +416,7 @@ export function PlaybackPanel({ tracks, playback, followId, setFollowId, showRou
               <button
                 onClick={() => setFollowId(following ? null : t.id)}
                 className="follow-btn"
-                title={following ? 'Dejar de seguir: el mapa ya no se moverá con la unidad' : 'Centrar el mapa en la unidad mientras avanza'}
+                title={following ? 'Dejar de seguir: el mapa ya no se moverá con la unidad (F)' : 'Centrar el mapa en la unidad mientras avanza (F)'}
                 aria-pressed={following}
               >
                 {following ? <LocateFixed size={14} /> : <Crosshair size={14} />}
@@ -433,13 +464,13 @@ export function PlaybackPanel({ tracks, playback, followId, setFollowId, showRou
 
       <div className="player-controls">
         <button onClick={() => { setPlaying(false); seek(range.min); }} className="icon-btn" title="Ir al inicio" aria-label="Ir al inicio"><SkipBack size={15} /></button>
-        <button onClick={() => jump(stopTimes, -1)} className="icon-btn" title="Parada anterior" aria-label="Parada anterior" disabled={!stopTimes.length}><ChevronsLeft size={16} /></button>
-        <button onClick={() => jump(pointTimes, -1)} className="icon-btn" title="Punto anterior" aria-label="Punto anterior"><StepBack size={15} /></button>
-        <button onClick={togglePlay} className="player-play" title={playing ? 'Pausar' : 'Reproducir'} aria-label={playing ? 'Pausar' : 'Reproducir'}>
+        <button onClick={() => jump(stopTimes, -1)} className="icon-btn" title="Parada anterior (Mayús+←)" aria-label="Parada anterior" aria-keyshortcuts="Shift+ArrowLeft" disabled={!stopTimes.length}><ChevronsLeft size={16} /></button>
+        <button onClick={() => jump(pointTimes, -1)} className="icon-btn" title="Punto anterior (←)" aria-label="Punto anterior" aria-keyshortcuts="ArrowLeft"><StepBack size={15} /></button>
+        <button onClick={togglePlay} className="player-play" title={playing ? 'Pausar (Espacio)' : 'Reproducir (Espacio)'} aria-label={playing ? 'Pausar' : 'Reproducir'} aria-keyshortcuts="Space">
           {playing ? <Pause size={17} /> : <Play size={17} />}
         </button>
-        <button onClick={() => jump(pointTimes, 1)} className="icon-btn" title="Punto siguiente" aria-label="Punto siguiente"><StepForward size={15} /></button>
-        <button onClick={() => jump(stopTimes, 1)} className="icon-btn" title="Parada siguiente" aria-label="Parada siguiente" disabled={!stopTimes.length}><ChevronsRight size={16} /></button>
+        <button onClick={() => jump(pointTimes, 1)} className="icon-btn" title="Punto siguiente (→)" aria-label="Punto siguiente" aria-keyshortcuts="ArrowRight"><StepForward size={15} /></button>
+        <button onClick={() => jump(stopTimes, 1)} className="icon-btn" title="Parada siguiente (Mayús+→)" aria-label="Parada siguiente" aria-keyshortcuts="Shift+ArrowRight" disabled={!stopTimes.length}><ChevronsRight size={16} /></button>
         <button onClick={() => { setPlaying(false); seek(range.max); }} className="icon-btn" title="Ir al final" aria-label="Ir al final"><SkipForward size={15} /></button>
         <select
           value={speed}

@@ -128,7 +128,11 @@ export default function Tracks() {
               ) : (
                 <div className="tracks-layout">
                   <TrackList summaries={summaries} selectedId={selected.id} unitColors={unitColors} onSelect={select} />
-                  <TrackDetail summary={selected} color={unitColors[selected.unitId] || NEUTRAL} />
+                  <TrackDetail
+                    summary={selected}
+                    color={unitColors[selected.unitId] || NEUTRAL}
+                    mapTo={`/?${new URLSearchParams({ open: selected.unitId, track: selected.id })}`}
+                  />
                 </div>
               )}
             </>

@@ -2,8 +2,9 @@ import { useCallback, useMemo, useState } from 'react';
 
 // Qué recorridos se ven en el mapa. Empiezan todos desmarcados: se elige qué unidad ver.
 // Las paradas de un recorrido desmarcado también se ocultan (ver `visibleParkings`).
-export function useTrackSelection(tracks, parkings) {
-  const [selected, setSelected] = useState(() => new Set());
+// `initialIds`: recorridos que llegan marcados (por ejemplo, desde "Ver en el mapa").
+export function useTrackSelection(tracks, parkings, initialIds = []) {
+  const [selected, setSelected] = useState(() => new Set(initialIds));
 
   const isSelected = useCallback((id) => selected.has(id), [selected]);
 

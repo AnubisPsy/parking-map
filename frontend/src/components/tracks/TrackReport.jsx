@@ -1,5 +1,6 @@
 import { useId, useMemo, useState } from 'react';
-import { Download, ExternalLink, MapPin } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Download, ExternalLink, Map as MapIcon, MapPin } from 'lucide-react';
 import { exportTracksToExcel } from '../../lib/exportTracks';
 import { formatDate, formatMinutes, formatSpan, plural } from '../../lib/format';
 import { localDateKey } from '../../lib/parkingGroups';
@@ -50,7 +51,8 @@ export function TrackList({ summaries, selectedId, unitColors, onSelect }) {
   );
 }
 
-export function TrackDetail({ summary: s, color }) {
+// `mapTo`: enlace al mapa con este recorrido marcado (solo en la parte privada)
+export function TrackDetail({ summary: s, color, mapTo }) {
   const fileName = `recorrido-${s.unitId}-${localDateKey(s.start)}.xlsx`;
   return (
     <section className="stack" style={{ gap: 12, minWidth: 0 }} aria-label={`Recorrido de ${s.unitId}`}>
@@ -62,9 +64,16 @@ export function TrackDetail({ summary: s, color }) {
             <p className="small muted">{formatSpan(s.start, s.end)}{s.address && ` · ${s.address}`}</p>
           </div>
         </div>
-        <button className="btn btn-secondary" onClick={() => downloadTracks([s], fileName)}>
-          <Download size={15} /> Exportar este recorrido
-        </button>
+        <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+          {mapTo && (
+            <Link to={mapTo} className="btn btn-secondary">
+              <MapIcon size={15} /> Ver en el mapa
+            </Link>
+          )}
+          <button className="btn btn-secondary" onClick={() => downloadTracks([s], fileName)}>
+            <Download size={15} /> Exportar este recorrido
+          </button>
+        </div>
       </div>
 
       <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))' }}>

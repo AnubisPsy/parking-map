@@ -60,6 +60,12 @@ function hiddenNote(hidden) {
 }
 
 const willDelete = (n) => (n === 1 ? 'Se eliminará el único registro' : `Se eliminarán los ${n} registros`);
+// "Tabla de paradas" abre el recorrido que se está viendo (el primero marcado)
+function stopsLink(tracks, isSelected) {
+  const track = tracks.find((t) => isSelected(t.id)) ?? tracks[0];
+  return track ? `/recorridos?track=${encodeURIComponent(track.id)}` : '/recorridos';
+}
+
 const isGroupBy = (id) => GROUP_OPTIONS.some((o) => o.id === id);
 const VIEW_PARAMS = ['groupBy', 'from', 'to', 'open'];
 
@@ -97,14 +103,16 @@ export default function Home() {
   const [modal, setModal] = useState(null);
   const closeModal = () => setModal(null);
 
-  // Los recorridos empiezan desmarcados; uno recién importado aparece marcado
-  const trackSelection = useTrackSelection(tracks, parkings);
+  const [searchParams, setSearchParams] = useSearchParams();
+  // Los recorridos empiezan desmarcados; uno recién importado, o el que se abrió con
+  // "Ver en el mapa" (`?track=`), aparece marcado
+  const [linkedTrack] = useState(() => searchParams.get('track'));
+  const trackSelection = useTrackSelection(tracks, parkings, linkedTrack ? [linkedTrack] : []);
   const shownParkings = trackSelection.visibleParkings;
 
   // Las unidades que solo tienen recorrido (sin estacionamientos) también reciben color
   const unitColors = useMemo(() => buildUnitColors([...parkings, ...tracks]), [parkings, tracks]);
   const hiddenCount = parkings.length - shownParkings.length;
-  const [searchParams, setSearchParams] = useSearchParams();
   const [startView] = useState(() => initialView(searchParams));
   const filters = useParkingFilters(shownParkings, unitColors, startView);
   const { groupBy, groups, visibleParkings, groupFiltered, highlightId, setHighlightId } = filters;
@@ -120,6 +128,8 @@ export default function Home() {
     };
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
+      // La selección de recorridos no vive en la dirección: `track` solo sirve al llegar
+      next.delete('track');
       VIEW_PARAMS.forEach((k) => (view[k] ? next.set(k, view[k]) : next.delete(k)));
       return next.toString() === prev.toString() ? prev : next;
     }, { replace: true });
@@ -264,6 +274,7 @@ export default function Home() {
               onToggle={trackSelection.toggle}
               onSetAll={setAllTracks}
               onDelete={handleDeleteTrack}
+              stopsTo={stopsLink(rangeTracks, trackSelection.isSelected)}
             />
           )}
 

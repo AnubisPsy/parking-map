@@ -8,7 +8,7 @@ Node.js 24.
 
 ## Ejecutar en desarrollo
 
-En Windows, abre `run parking-map.bat`. Instala las dependencias si faltan, levanta el backend y el frontend, y abre http://localhost:5050.
+En Windows, abre `run parking-map.bat`. Instala las dependencias si faltan, levanta el backend y el frontend, y abre http://localhost:6060.
 
 O bien, en dos terminales:
 

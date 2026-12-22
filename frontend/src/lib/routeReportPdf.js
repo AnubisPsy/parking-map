@@ -5,6 +5,7 @@ import { localDateKey } from './parkingGroups';
 import { renderRouteImage } from './routeImage';
 import { chapterSpan, chapterTitle, dayStrip, longestStop, reportTotals, routeUrl } from './routeReport';
 import { formatClock, formatKm, googleMapsUrl } from './trackSummary';
+import { tripStopsLabel, tripsHeadline, tripsReturnedLine } from './trips';
 
 // PDF tamaño carta del reporte de recorridos, con la misma voz que la página:
 // portada verde con el logo y el índice, y una hoja por recorrido con la lámina del
@@ -26,6 +27,7 @@ const COLOR = {
   rule: [211, 218, 213],
   ruleSoft: [231, 236, 232],
   openingInk: [207, 230, 217],
+  wash: [242, 247, 244],
 };
 
 const FONTS = [
@@ -86,6 +88,8 @@ const dayMonth = (d) => d.toLocaleDateString('es-MX', { day: 'numeric', month: '
 // enlazarlo a su hoja cuando ya se sepa en qué página empieza cada recorrido
 function drawCover(doc, { logo, period, totals, chapters }) {
   const rows = [];
+  const withTrips = chapters.some((c) => c.summary.trips);
+  const tripsTotal = chapters.reduce((n, c) => n + (c.summary.trips?.trips.length || 0), 0);
   const bandH = 292;
   doc.setFillColor(...COLOR.deep);
   doc.rect(0, 0, PAGE_W, bandH, 'F');
@@ -115,11 +119,18 @@ function drawCover(doc, { logo, period, totals, chapters }) {
   autoTable(doc, {
     startY: bandH + 68,
     margin: { left: M, right: M, top: 84, bottom: 56 },
-    head: [['Unidad', 'Cuándo', 'Recorrido', 'Paradas', 'Detenido']],
-    body: chapters.map(({ summary: s }) => [chapterTitle(s), chapterSpan(s), formatKm(s.distanceKm), String(s.stops.length), formatMinutes(s.parkedMinutes)]),
-    foot: chapters.length > 1 ? [['Total', '', formatKm(totals.km), String(totals.stops), formatMinutes(totals.parkedMinutes)]] : undefined,
+    // La columna de viajes solo aparece si alguna unidad fue y volvió
+    head: [['Unidad', 'Cuándo', 'Recorrido', ...(withTrips ? ['Viajes'] : []), 'Paradas', 'Detenido']],
+    body: chapters.map(({ summary: s }) => [
+      chapterTitle(s), chapterSpan(s), formatKm(s.distanceKm),
+      ...(withTrips ? [s.trips ? String(s.trips.trips.length) : '—'] : []),
+      String(s.stops.length), formatMinutes(s.parkedMinutes),
+    ]),
+    foot: chapters.length > 1
+      ? [['Total', '', formatKm(totals.km), ...(withTrips ? [String(tripsTotal)] : []), String(totals.stops), formatMinutes(totals.parkedMinutes)]]
+      : undefined,
     ...tableStyle(),
-    columnStyles: { 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 0: { font: 'PublicSansSemi', fontStyle: 'normal' } },
+    columnStyles: { 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' }, 0: { font: 'PublicSansSemi', fontStyle: 'normal' } },
     didParseCell: (data) => {
       if (data.section !== 'body' && data.column.index >= 2) data.cell.styles.halign = 'right';
       // La unidad se lee como enlace: lleva a su hoja
@@ -176,13 +187,21 @@ async function drawChapter(doc, { summary: s, points }) {
   font(doc, 'PublicSansSemi', 'normal', 10);
   const flagLines = flagText ? doc.splitTextToSize(flagText, CONTENT_W - 34) : [];
   const flagH = flagText ? flagLines.length * 13 + 14 : 0;
+  // Idas y vueltas a la base: nota verde y tabla de viajes antes de las paradas
+  const trips = s.trips;
+  const tripsText = trips ? `${tripsHeadline(trips)}. ${tripsReturnedLine(trips)}` : null;
+  const tripsLines = tripsText ? doc.splitTextToSize(tripsText, CONTENT_W - 28) : [];
+  const tripsNoteH = tripsText ? tripsLines.length * 13 + 14 : 0;
+  const tripsTableH = trips ? 20 + 26 + trips.trips.length * 23.5 + 18 + 20 : 0;
 
-  // Una hoja por recorrido: si la tabla de paradas no cabe bajo la lámina completa, la lámina
-  // se achica (hasta un mínimo) en vez de mandar las últimas paradas a otra hoja.
+  // Una hoja por recorrido: si las tablas no caben bajo la lámina completa, la lámina se
+  // achica (hasta un mínimo) en vez de mandar las últimas filas a otra hoja. Si ni así
+  // caben, la lámina va completa y las tablas siguen en la hoja siguiente.
   const tableH = s.stops.length ? 26 + s.stops.length * 23.5 : 20;
-  const below = 13 + 30 + 44 + 40 + (flagH ? flagH + 16 : 0) + tableH;
+  const below = 13 + 30 + 44 + 40 + (flagH ? flagH + 16 : 0) + (tripsNoteH ? tripsNoteH + 12 : 0) + tripsTableH + tableH;
   const fullH = CONTENT_W * (400 / 760);
-  const mapH = Math.max(MIN_MAP_H, Math.min(fullH, PAGE_H - 56 - y - below));
+  const room = PAGE_H - 56 - y - below;
+  const mapH = room >= MIN_MAP_H ? Math.min(fullH, room) : fullH;
   let image = null;
   try {
     image = await renderRouteImage({
@@ -258,6 +277,16 @@ async function drawChapter(doc, { summary: s, points }) {
 
   y = drawDayStrip(doc, s, longest, y);
 
+  if (tripsText) {
+    font(doc, 'PublicSansSemi', 'normal', 10);
+    doc.setFillColor(...COLOR.wash);
+    doc.rect(M, y, CONTENT_W, tripsNoteH, 'F');
+    doc.setFillColor(...COLOR.greenInk);
+    doc.rect(M, y, 3, tripsNoteH, 'F');
+    doc.text(tripsLines, M + 14, y + 17);
+    y += tripsNoteH + (flagText ? 12 : 16);
+  }
+
   if (flagText) {
     font(doc, 'PublicSansSemi', 'normal', 10);
     doc.setFillColor(...COLOR.redWash);
@@ -275,11 +304,42 @@ async function drawChapter(doc, { summary: s, points }) {
 
   const multiDay = !sameDay(s.start, s.end);
   const when = (d) => (multiDay || !sameDay(d, s.start) ? `${dayMonth(d)}, ${formatClock(d)}` : formatClock(d));
+
+  if (trips) {
+    y = subtitle(doc, `Viajes desde ${trips.base}`, y, Math.min(trips.trips.length, 20));
+    autoTable(doc, {
+      startY: y,
+      margin: { left: M, right: M, top: 84, bottom: 56 },
+      head: [['Viaje', 'A dónde fue', 'Salió', 'Regresó', 'Duración', 'Recorrido']],
+      body: trips.trips.map((trip) => [
+        String(trip.n),
+        `${trip.destinations.join(' → ')} · ${tripStopsLabel(trip).toLowerCase()}`,
+        when(trip.depart),
+        trip.returned ? when(trip.back) : 'Sin regreso',
+        formatMinutes(trip.minutes),
+        formatKm(trip.km),
+      ]),
+      ...tableStyle(),
+      columnStyles: {
+        0: { cellWidth: 36, font: 'PublicSans', fontStyle: 'bold', textColor: COLOR.deep },
+        2: { halign: 'right', cellWidth: 62 },
+        3: { halign: 'right', cellWidth: 66 },
+        4: { halign: 'right', cellWidth: 66 },
+        5: { halign: 'right', cellWidth: 62 },
+      },
+      didParseCell: (data) => {
+        if (data.section === 'head' && data.column.index >= 2) data.cell.styles.halign = 'right';
+        if (data.section === 'body' && data.column.index === 3 && !trips.trips[data.row.index].returned) data.cell.styles.textColor = COLOR.ink3;
+      },
+    });
+    y = subtitle(doc, 'Paradas', doc.lastAutoTable.finalY + 18);
+  }
+
   autoTable(doc, {
     startY: y,
     margin: { left: M, right: M, top: 84, bottom: 56 },
     head: [['#', 'Dónde se detuvo', 'Llegada', 'Salida', 'Cuánto tiempo']],
-    body: s.stops.map((stop) => [String(stop.index), stop.place || '—', when(stop.arrival), when(stop.departure), formatMinutes(stop.minutes)]),
+    body: s.stops.map((stop) => [String(stop.index), `${stop.place || '—'}${stop.atBase ? ' · base' : ''}`, when(stop.arrival), when(stop.departure), formatMinutes(stop.minutes)]),
     ...tableStyle(),
     columnStyles: {
       0: { cellWidth: 26, font: 'PublicSans', fontStyle: 'bold', textColor: COLOR.deep },
@@ -305,6 +365,19 @@ async function drawChapter(doc, { summary: s, points }) {
     },
   });
   return page;
+}
+
+// Rótulo de una tabla dentro del capítulo; devuelve dónde empieza la tabla. `rows` son
+// las filas que deben quedar con el rótulo: si no caben al pie, todo pasa a la hoja
+// siguiente (la tabla de viajes va entera; la de paradas, al menos con dos filas).
+function subtitle(doc, text, y, rows = 2) {
+  if (y + 20 + 26 + rows * 23.5 > PAGE_H - 56) {
+    doc.addPage();
+    y = 92;
+  }
+  font(doc, 'Spectral', 'bold', 13, COLOR.deep);
+  doc.text(text, M, y + 12);
+  return y + 20;
 }
 
 const hasPlace = (stop) => Number.isFinite(stop?.latitude) && Number.isFinite(stop?.longitude);

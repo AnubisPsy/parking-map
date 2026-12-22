@@ -100,6 +100,7 @@ export function TrackDetail({ summary: s, color, mapTo }) {
       <div className="grid-auto track-kpis" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))' }}>
         <StatTile label="Duración" value={formatMinutes(s.totalMinutes)} />
         <StatTile label="Distancia" value={formatKm(s.distanceKm)} />
+        {s.trips && <StatTile label="Viajes" value={s.trips.trips.length} />}
         <StatTile label="Paradas" value={s.stops.length} />
         <StatTile label="Tiempo detenido" value={formatMinutes(s.parkedMinutes)} />
         <StatTile label="En movimiento" value={formatMinutes(s.movingMinutes)} />

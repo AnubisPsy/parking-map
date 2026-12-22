@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Download, FileSpreadsheet, Flag, Loader2, Route } from 'lucide-react';
+import { Download, FileSpreadsheet, Flag, Loader2, Repeat, Route } from 'lucide-react';
 import { useInView } from '../../hooks/useInView';
 import { formatMinutes, plural } from '../../lib/format';
 import { localDateKey } from '../../lib/parkingGroups';
@@ -8,6 +8,7 @@ import {
   chapterAnchor, chapterSpan, chapterTitle, dayStrip, longestStop, reportTotals,
 } from '../../lib/routeReport';
 import { formatClock, formatKm, googleMapsUrl } from '../../lib/trackSummary';
+import { tripStopsLabel, tripsHeadline, tripsReturnedLine } from '../../lib/trips';
 import { explainError } from '../../lib/errors';
 import { showToast } from '../../lib/toast';
 import { ExcelButton } from '../tracks/TrackReport';
@@ -82,6 +83,8 @@ function PdfButton({ chapters, period, fileName }) {
 
 // Índice: una fila por recorrido que lleva a su capítulo, con los totales al pie
 function Contents({ chapters, totals }) {
+  const withTrips = chapters.some((c) => c.summary.trips);
+  const tripsTotal = chapters.reduce((n, c) => n + (c.summary.trips?.trips.length || 0), 0);
   return (
     <section aria-labelledby="memoria-contents">
       <h2 id="memoria-contents" className="memoria-section-title">Unidades en este reporte</h2>
@@ -92,6 +95,7 @@ function Contents({ chapters, totals }) {
               <th scope="col">Unidad</th>
               <th scope="col">Cuándo</th>
               <th scope="col" className="num">Recorrido</th>
+              {withTrips && <th scope="col" className="num">Viajes</th>}
               <th scope="col" className="num">Paradas</th>
               <th scope="col" className="num">Detenido</th>
             </tr>
@@ -102,6 +106,7 @@ function Contents({ chapters, totals }) {
                 <td className="memoria-contents-unit"><a href={`#${chapterAnchor(s)}`}>{chapterTitle(s)}</a></td>
                 <td className="memoria-contents-when">{chapterSpan(s)}</td>
                 <td className="num" data-label="Recorrido">{formatKm(s.distanceKm)}</td>
+                {withTrips && <td className="num" data-label="Viajes">{s.trips?.trips.length || '—'}</td>}
                 <td className="num" data-label="Paradas">{s.stops.length}</td>
                 <td className="num" data-label="Detenido">{formatMinutes(s.parkedMinutes)}</td>
               </tr>
@@ -111,6 +116,7 @@ function Contents({ chapters, totals }) {
             <tr>
               <td colSpan={2} className="memoria-contents-unit">Total</td>
               <td className="num" data-label="Recorrido">{formatKm(totals.km)}</td>
+              {withTrips && <td className="num" data-label="Viajes">{tripsTotal}</td>}
               <td className="num" data-label="Paradas">{totals.stops}</td>
               <td className="num" data-label="Detenido">{formatMinutes(totals.parkedMinutes)}</td>
             </tr>
@@ -141,6 +147,12 @@ function Chapter({ chapter }) {
             <Figure label="Detenido" value={formatMinutes(s.parkedMinutes)} />
             <Figure label="En marcha" value={formatMinutes(s.movingMinutes)} />
           </dl>
+          {s.trips && (
+            <p className="memoria-trips-note">
+              <Repeat size={16} aria-hidden="true" />
+              <span><strong>{tripsHeadline(s.trips)}</strong>. {tripsReturnedLine(s.trips)}</span>
+            </p>
+          )}
           {longest && (
             <p className="memoria-flag">
               <Flag size={16} aria-hidden="true" />
@@ -151,6 +163,8 @@ function Chapter({ chapter }) {
       </div>
 
       <DayStrip summary={s} longestId={longest?.id} />
+
+      {s.trips && <TripsTable summary={s} />}
 
       {s.stops.length === 0
         ? <p className="memoria-chapter-meta">Este recorrido no trae paradas registradas.</p>
@@ -237,6 +251,48 @@ function MapPlate({ summary: s, points, longest }) {
 }
 
 const sameDay = (a, b) => localDateKey(a) === localDateKey(b);
+
+// Un renglón por viaje: de la salida de la base al regreso, con sus destinos
+function TripsTable({ summary: s }) {
+  const multiDay = !sameDay(s.start, s.end);
+  const when = (d) => (multiDay || !sameDay(d, s.start) ? `${dayMonth(d)}, ${formatClock(d)}` : formatClock(d));
+  return (
+    <section aria-labelledby={`${chapterAnchor(s)}-viajes`}>
+      <h3 id={`${chapterAnchor(s)}-viajes`} className="memoria-subtitle">Viajes desde {s.trips.base}</h3>
+      <div style={{ overflowX: 'auto' }}>
+        <table className="memoria-table memoria-trips">
+          <thead>
+            <tr>
+              <th scope="col">Viaje</th>
+              <th scope="col">A dónde fue</th>
+              <th scope="col" className="num">Salió</th>
+              <th scope="col" className="num">Regresó</th>
+              <th scope="col" className="num">Duración</th>
+              <th scope="col" className="num">Recorrido</th>
+            </tr>
+          </thead>
+          <tbody>
+            {s.trips.trips.map((trip) => (
+              <tr key={trip.n}>
+                <td className="memoria-stop-no">{trip.n}</td>
+                <td className="memoria-trip-where">
+                  {trip.destinations.join(' → ')}
+                  <span className="memoria-address">
+                    {tripStopsLabel(trip)}
+                  </span>
+                </td>
+                <td className="num" data-label="Salió">{when(trip.depart)}</td>
+                <td className="num" data-label="Regresó">{trip.returned ? when(trip.back) : <span className="muted">Sin regreso</span>}</td>
+                <td className="num" data-label="Duración">{formatMinutes(trip.minutes)}</td>
+                <td className="num" data-label="Recorrido">{formatKm(trip.km)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
 const dayMonth = (d) => d.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
 
 function StopsTable({ summary: s, longestId }) {
@@ -269,6 +325,7 @@ function StopsTable({ summary: s, longestId }) {
                       </a>
                     ) : (stop.place || '—')}
                   </span>
+                  {stop.atBase && <span className="memoria-base-tag">Base</span>}
                   {isLongest && <span className="memoria-longest-tag"><Flag size={12} aria-hidden="true" /> Más tiempo</span>}
                   {stop.address && stop.address !== stop.place && <span className="memoria-address">{stop.address}</span>}
                 </td>

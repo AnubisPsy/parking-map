@@ -2,6 +2,7 @@
 // Lo usan la página de recorridos y la exportación a Excel, para que digan lo mismo.
 
 import { knownPlaces, placeLabel } from './places';
+import { findTrips } from './trips';
 
 export function distanceKm(a, b) {
   const R = 6371;
@@ -98,6 +99,13 @@ export function summarizeTrack(track, parkings) {
   const totalMinutes = Math.max(0, minutesBetween(start, end) - offMinutes);
   const parkedMinutes = stops.reduce((sum, s) => sum + s.minutes, 0);
 
+  // Idas y vueltas a la base; null si el recorrido fue de ida
+  const trips = findTrips({ stops, points: track.points || [], start, end });
+  for (const stop of stops) {
+    stop.atBase = trips?.baseStops.has(stop.id) || false;
+    stop.trip = trips?.trips.find((t) => t.stops.includes(stop))?.n ?? null;
+  }
+
   return {
     id: track.id,
     unitId: track.unit_id,
@@ -114,6 +122,7 @@ export function summarizeTrack(track, parkings) {
     longestStop: stops.reduce((best, s) => (!best || s.minutes > best.minutes ? s : best), null),
     // Los puntos GPS, para dibujar la ruta en los reportes (referencia, no copia)
     points: track.points || [],
+    trips,
   };
 }
 

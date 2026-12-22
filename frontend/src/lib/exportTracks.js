@@ -2,11 +2,13 @@ import { formatClock, formatKm, formatMinutes, googleMapsUrl } from './trackSumm
 import { renderRouteImage } from './routeImage';
 import { chapterSpan, chapterTitle, longestStop, reportPeriod, reportTotals, routeUrl, totalsLine } from './routeReport';
 import { plural } from './format';
+import { tripStopsLabel } from './trips';
 
 // Excel de recorridos con la marca Madeyso: encabezado con logo, título y periodo,
 // encabezados de columna en verde profundo, filetes finos y el pie «MADEYSO» al
-// imprimir. «Resumen» (un renglón por recorrido), «Paradas» (un renglón por parada) y
-// «Mapas» (la lámina de la ruta de cada recorrido, como en el PDF). Fechas y tiempos son valores de Excel de verdad:
+// imprimir. «Resumen» (un renglón por recorrido), «Viajes» (las idas y vueltas a la
+// base, si las hay), «Paradas» (un renglón por parada) y «Mapas» (la lámina de la ruta
+// de cada recorrido, como en el PDF). Fechas y tiempos son valores de Excel de verdad:
 // se pueden ordenar, filtrar y sumar.
 
 const C = {
@@ -37,6 +39,20 @@ const KM = '0.0';
 const excelDate = (d) => new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()));
 const days = (minutes) => (Number.isFinite(minutes) ? minutes / 1440 : null);
 
+// Un renglón por viaje: de la salida de la base al regreso
+const TRIP_COLUMNS = [
+  { header: 'Unidad', width: 11, value: (s) => s.unitId, bold: true },
+  { header: 'Placa', width: 12, value: (s) => s.unitName || '' },
+  { header: 'Base', width: 18, value: (s) => s.trips.base },
+  { header: 'Viaje', width: 7, value: (s, t) => t.n, align: 'center' },
+  { header: 'A dónde fue', width: 34, value: (s, t) => t.destinations.join(' → ') },
+  { header: 'Paradas', width: 13, value: (s, t) => tripStopsLabel(t) },
+  { header: 'Salió', width: 18, value: (s, t) => excelDate(t.depart), numFmt: DATE_TIME },
+  { header: 'Regresó', width: 18, value: (s, t) => (t.returned ? excelDate(t.back) : 'Sin regreso'), numFmt: DATE_TIME },
+  { header: 'Duración (h:mm)', width: 11, value: (s, t) => days(t.minutes), numFmt: DURATION },
+  { header: 'Distancia (km)', width: 11, value: (s, t) => Math.round(t.km * 10) / 10, numFmt: KM },
+];
+
 const SUMMARY_COLUMNS = [
   { header: 'Unidad', width: 11, value: (s) => s.unitId, bold: true },
   { header: 'Placa', width: 12, value: (s) => s.unitName || '' },
@@ -44,6 +60,8 @@ const SUMMARY_COLUMNS = [
   { header: 'Fin', width: 18, value: (s) => excelDate(s.end), numFmt: DATE_TIME },
   { header: 'Duración (h:mm)', width: 11, value: (s) => days(s.totalMinutes), numFmt: DURATION, total: true },
   { header: 'Distancia (km)', width: 11, value: (s) => Math.round(s.distanceKm * 10) / 10, numFmt: KM, total: true },
+  { header: 'Viajes', width: 8, value: (s) => s.trips?.trips.length || 0, total: true },
+  { header: 'Base de los viajes', width: 18, value: (s) => s.trips?.base || '' },
   { header: 'Paradas', width: 9, value: (s) => s.stops.length, total: true },
   { header: 'Tiempo detenido (h:mm)', width: 12, value: (s) => days(s.parkedMinutes), numFmt: DURATION, total: true },
   { header: 'Tiempo en movimiento (h:mm)', width: 13, value: (s) => days(s.movingMinutes), numFmt: DURATION, total: true },
@@ -62,6 +80,7 @@ const STOP_COLUMNS = [
   { header: 'Placa', width: 12, value: (s) => s.unitName || '' },
   { header: 'Fecha', width: 12, value: (s, st) => excelDate(st.arrival), numFmt: DATE },
   { header: 'Parada', width: 8, value: (s, st) => st.index, align: 'center' },
+  { header: 'Viaje', width: 8, value: (s, st) => (st.atBase ? 'Base' : st.trip ?? ''), align: 'center' },
   { header: 'Llegada', width: 9, value: (s, st) => excelDate(st.arrival), numFmt: CLOCK, align: 'center' },
   { header: 'Salida', width: 9, value: (s, st) => excelDate(st.departure), numFmt: CLOCK, align: 'center' },
   { header: 'Tiempo detenido (h:mm)', width: 12, value: (s, st) => days(st.minutes), numFmt: DURATION },
@@ -196,7 +215,13 @@ async function addMapsSheet(book, { summaries, subtitle, logoId }) {
     ws.getRow(r).height = 24;
     ws.mergeCells(r + 1, 1, r + 1, last);
     Object.assign(ws.getCell(r + 1, 1), {
-      value: `${chapterSpan(s)} · ${formatKm(s.distanceKm)} · ${s.stops.length} ${plural(s.stops.length, 'parada')} · detenido ${formatMinutes(s.parkedMinutes)}`,
+      value: [
+        chapterSpan(s),
+        formatKm(s.distanceKm),
+        s.trips && `${s.trips.trips.length} ${plural(s.trips.trips.length, 'viaje')} desde ${s.trips.base}`,
+        `${s.stops.length} ${plural(s.stops.length, 'parada')}`,
+        `detenido ${formatMinutes(s.parkedMinutes)}`,
+      ].filter(Boolean).join(' · '),
       font: { name: SANS, size: 10, color: { argb: C.ink3 } },
       alignment: { vertical: 'top' },
     });
@@ -304,6 +329,22 @@ export async function exportTracksToExcel(summaries, fileName) {
     });
   }
   if (summaries.length) summary.autoFilter = { from: { row: HEAD_ROW, column: 1 }, to: { row: HEAD_ROW + summaries.length, column: SUMMARY_COLUMNS.length } };
+
+  // Viajes: solo si alguna unidad fue y volvió a su base
+  const withTrips = summaries.filter((s) => s.trips);
+  if (withTrips.length) {
+    const tripsSheet = addSheet(book, { name: 'Viajes', title: 'Viajes de ida y vuelta', subtitle, columns: TRIP_COLUMNS, logoId });
+    let tr = HEAD_ROW + 1;
+    withTrips.forEach((s, t) => {
+      s.trips.trips.forEach((trip, k) => {
+        const row = tripsSheet.getRow(tr);
+        fillRow(row, TRIP_COLUMNS, TRIP_COLUMNS.map((c) => c.value(s, trip)), { separator: t > 0 && k === 0 });
+        if (!trip.returned) row.getCell(8).font = { name: SANS, size: 10, italic: true, color: { argb: C.ink3 } };
+        tr += 1;
+      });
+    });
+    tripsSheet.autoFilter = { from: { row: HEAD_ROW, column: 1 }, to: { row: tr - 1, column: TRIP_COLUMNS.length } };
+  }
 
   // Paradas: una regla separa cada recorrido; la parada más larga va en rojo
   const stopsSheet = addSheet(book, { name: 'Paradas', title: 'Paradas de cada recorrido', subtitle, columns: STOP_COLUMNS, logoId });

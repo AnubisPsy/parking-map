@@ -11,6 +11,8 @@
   "dependencies": {
     "@tanstack/react-query": "^5.106.0",
     "@tanstack/react-virtual": "^3.14.26",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "leaflet": "^1.9.4",
     "leaflet.markercluster": "^1.5.3",
     "lucide-react": "^1.16.0",

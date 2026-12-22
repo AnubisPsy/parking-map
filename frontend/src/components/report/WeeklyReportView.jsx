@@ -7,7 +7,7 @@ import { TERMS } from '../../lib/terms';
 import DataTable from '../ui/DataTable';
 import { Skeleton } from '../ui/Skeleton';
 import { ColumnChart, TrendChart } from './charts';
-import { BranchBadge, ChartCard, RankCard, ReportHeader, ReportTabs, StatTile } from './parts';
+import { BranchBadge, ChartCard, RankCard, ReportHeader, ReportPart, ReportTabs, StatTile } from './parts';
 
 const ReportDayMap = lazy(() => import('../ReportDayMap'));
 
@@ -45,10 +45,10 @@ export default function WeeklyReportView({ report, backTo, expiresAt, actions, p
   const tabs = [{ id: 'resumen', label: 'Resumen' }, ...availableDays.map((d) => ({ id: d, label: d }))];
 
   return (
-    <div className="page">
+    <div className="page memoria">
       <ReportHeader
-        title={report.week_label || report.label}
-        subtitle={`Reporte semanal · ${formatDayRange(report.date_from, report.date_to)}`}
+        title="Reporte semanal"
+        subtitle={formatDayRange(report.date_from, report.date_to)}
         backTo={backTo}
         expiresAt={expiresAt}
       >
@@ -79,18 +79,20 @@ function Summary({ report, stats, previous }) {
         {hasRalentys && <StatTile icon={Timer} label="Ralentís (+30 min)" value={report.observations.length} hint={TERMS.idle} previous={previous?.observations || undefined} />}
       </div>
 
-      <div className="grid-auto" style={gridOf(340)}>
-        <ChartCard title="Sin salida por día"><ColumnChart data={stats.nonDeployedByDay} name="Unidades" /></ChartCard>
-        <RankCard title="Sin salida por sucursal" rows={stats.nonDeployedByBranch} />
-        <ChartCard title="Caídas de voltaje por día"><ColumnChart data={stats.voltageByDay} name="Eventos" /></ChartCard>
-        <RankCard title="Caídas de voltaje por sucursal" rows={stats.voltageByBranch} />
-        {hasRalentys && (
-          <>
-            <ChartCard title="Ralentís por día"><TrendChart data={stats.ralentysByDay} name="Ralentís" /></ChartCard>
-            <RankCard title="Ralentís por sucursal" rows={stats.ralentysByBranch} />
-          </>
-        )}
-      </div>
+      <ReportPart title="Sin salida de yarda">
+        <ChartCard level={3} title="Unidades por día"><ColumnChart data={stats.nonDeployedByDay} name="Unidades" /></ChartCard>
+        <RankCard level={3} title="Por sucursal" rows={stats.nonDeployedByBranch} />
+      </ReportPart>
+      <ReportPart title="Caídas de voltaje">
+        <ChartCard level={3} title="Eventos por día"><ColumnChart data={stats.voltageByDay} name="Eventos" /></ChartCard>
+        <RankCard level={3} title="Por sucursal" rows={stats.voltageByBranch} />
+      </ReportPart>
+      {hasRalentys && (
+        <ReportPart title="Ralentís (+30 min)">
+          <ChartCard level={3} title="Ralentís por día"><TrendChart data={stats.ralentysByDay} name="Ralentís" /></ChartCard>
+          <RankCard level={3} title="Por sucursal" rows={stats.ralentysByBranch} />
+        </ReportPart>
+      )}
     </div>
   );
 }

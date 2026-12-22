@@ -1,6 +1,6 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Download, FileSpreadsheet, Route, Share2 } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Download, FileSpreadsheet, FileText, Route, Share2 } from 'lucide-react';
 import { useApplyImportedTracks, useParkings, useTracks } from '../api/queries';
 import { buildUnitColors, NEUTRAL } from '../lib/colors';
 import { plural } from '../lib/format';
@@ -17,6 +17,10 @@ const TrackImportModal = lazy(() => import('../components/TrackImportModal'));
 const TracksShareModal = lazy(() => import('../components/tracks/TracksShareModal'));
 
 const NO_ITEMS = [];
+
+// Abre el reporte Madeyso con la misma unidad y fechas que la lista
+const reportQuery = (unidad, desde, hasta) =>
+  new URLSearchParams(Object.entries({ unidad, desde, hasta }).filter(([, v]) => v));
 
 export default function Tracks() {
   const tracksQuery = useTracks();
@@ -64,6 +68,11 @@ export default function Tracks() {
           <p className="page-subtitle">Paradas de cada recorrido GPS: dónde, a qué hora y cuánto tiempo.</p>
         </div>
         <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+          {summaries.length > 0 && (
+            <Link className="btn btn-secondary" to={`/reports/recorridos?${reportQuery(unit, appliedFrom, appliedTo)}`}>
+              <FileText size={15} /> Ver reporte
+            </Link>
+          )}
           <button className="btn btn-secondary" disabled={summaries.length === 0} onClick={() => setShowShare(true)}>
             <Share2 size={15} /> Compartir
           </button>

@@ -4,7 +4,7 @@ import { formatDayRange, formatDayShort as dayShort } from '../lib/format';
 import { countBy } from '../lib/reportStats';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { ColumnChart } from '../components/report/charts';
-import { BranchBadge, ChartCard, RankCard, ReportHeader, ReportTabs, StatTile } from '../components/report/parts';
+import { BranchBadge, ChartCard, RankCard, ReportHeader, ReportPart, ReportTabs, StatTile } from '../components/report/parts';
 import DataTable from '../components/ui/DataTable';
 import { EmptyState } from '../components/ui/States';
 
@@ -49,10 +49,10 @@ export default function InfractionDetail({ report, id, expiresAt, shared = false
   ];
 
   return (
-    <div className="page">
+    <div className="page memoria">
       <ReportHeader
-        title={report.label || report.week_label}
-        subtitle={`Reporte de infracciones · ${formatDayRange(report.date_from, report.date_to)}`}
+        title="Reporte de infracciones"
+        subtitle={formatDayRange(report.date_from, report.date_to)}
         backTo={shared ? undefined : '/reports'}
         expiresAt={expiresAt}
       >
@@ -75,15 +75,17 @@ export default function InfractionDetail({ report, id, expiresAt, shared = false
               <StatTile icon={TriangleAlert} label="Más frecuente" value={byType[0]?.name || '—'} text />
             </div>
 
-            <ChartCard title="Infracciones por día" height={220}>
-              <ColumnChart data={byDay} xKey="date" name="Infracciones" />
-            </ChartCard>
+            <ReportPart title="Infracciones por día">
+              <ChartCard level={3} title="Cantidad por día" height={220}>
+                <ColumnChart data={byDay} xKey="date" name="Infracciones" />
+              </ChartCard>
+            </ReportPart>
 
-            <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))' }}>
-              <RankCard title="Por tipo" rows={byType} onSelect={(r) => openTable({ type: r.name })} onMore={() => openTable()} />
-              <RankCard title="Por sucursal" rows={byBranch} onSelect={(r) => openTable({ sucursal: r.name })} onMore={() => openTable()} />
-              <RankCard title="Unidades con más infracciones" rows={byVehicle} limit={10} onSelect={(r) => openTable({ plate: r.plate })} onMore={() => openTable()} />
-            </div>
+            <ReportPart title="Qué, dónde y quién">
+              <RankCard level={3} title="Por tipo" rows={byType} onSelect={(r) => openTable({ type: r.name })} onMore={() => openTable()} />
+              <RankCard level={3} title="Por sucursal" rows={byBranch} onSelect={(r) => openTable({ sucursal: r.name })} onMore={() => openTable()} />
+              <RankCard level={3} title="Unidades con más infracciones" rows={byVehicle} limit={10} onSelect={(r) => openTable({ plate: r.plate })} onMore={() => openTable()} />
+            </ReportPart>
           </div>
         )}
 

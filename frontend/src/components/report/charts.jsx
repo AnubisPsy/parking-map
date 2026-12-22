@@ -1,16 +1,17 @@
 import {
   Bar, BarChart, CartesianGrid, LabelList, Line, LineChart, Tooltip, XAxis, YAxis,
 } from 'recharts';
-import { CHART_COLOR } from '../../lib/colors';
+// Gráficas de los reportes Madeyso: verde de la marca con contraste suficiente sobre blanco
+const CHART_COLOR = '#00733e';
 
-const AXIS_TICK = { fontSize: 12, fill: '#4a4945' };
-const AXIS_LINE = { stroke: '#c3c2b7' };
-const GRID = '#ecebe6';
+const AXIS_TICK = { fontSize: 12, fill: '#434a46', fontFamily: "'Public Sans', system-ui, sans-serif" };
+const AXIS_LINE = { stroke: '#aab5ae' };
+const GRID = '#e7ece8';
 const TOOLTIP_STYLE = {
   background: 'white',
-  border: '1px solid #e5e4df',
-  borderRadius: 8,
-  boxShadow: '0 2px 8px rgba(26,26,24,0.08)',
+  border: '1px solid #d3dad5',
+  borderRadius: 4,
+  boxShadow: '0 2px 8px rgba(11,61,44,0.10)',
   fontSize: 12,
 };
 
@@ -23,9 +24,9 @@ export function ColumnChart({ data, xKey = 'day', name, width, height }) {
   return (
     <BarChart width={width} height={height} data={data} margin={margins}>
       <XAxis dataKey={xKey} tick={AXIS_TICK} axisLine={AXIS_LINE} tickLine={false} interval={0} />
-      <Tooltip cursor={{ fill: '#f3f3f0' }} contentStyle={TOOLTIP_STYLE} />
-      <Bar dataKey="count" name={name} fill={CHART_COLOR} maxBarSize={24} radius={[4, 4, 0, 0]} isAnimationActive={false}>
-        <LabelList dataKey="count" position="top" style={{ fontSize: 12, fontWeight: 600, fill: '#1a1a18' }} />
+      <Tooltip cursor={{ fill: '#f2f7f4' }} contentStyle={TOOLTIP_STYLE} />
+      <Bar dataKey="count" name={name} fill={CHART_COLOR} maxBarSize={24} radius={[2, 2, 0, 0]} isAnimationActive={false}>
+        <LabelList dataKey="count" position="top" style={{ fontSize: 12, fontWeight: 600, fill: '#231f20' }} />
       </Bar>
     </BarChart>
   );

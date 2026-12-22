@@ -9,8 +9,8 @@ import { ErrorNotice } from '../ui/States';
 import SendLinkButton from '../ui/SendLinkButton';
 
 // Enlace de solo lectura al reporte de recorridos: resumen, paradas y exportación a Excel
-export default function TracksShareModal({ selected, summaries, onClose }) {
-  const [scope, setScope] = useState('one'); // 'one' | 'all'
+export default function TracksShareModal({ selected, summaries, onClose, defaultScope = 'one' }) {
+  const [scope, setScope] = useState(defaultScope); // 'one' | 'all'
   const [mins, setMins] = useState(DEFAULT_SHARE_MINUTES);
   const [result, setResult] = useState(null);
   const [copied, setCopied] = useState(false);

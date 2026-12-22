@@ -7,6 +7,8 @@ import { buildUnitColors, NEUTRAL } from '../lib/colors';
 import { plural } from '../lib/format';
 import { clipTracks, localDateKey, stopInWindow } from '../lib/parkingGroups';
 import { summarizeTrack } from '../lib/trackSummary';
+import { buildChapters, reportPeriod } from '../lib/routeReport';
+import RouteReportView from '../components/report/RouteReport';
 import { downloadTracks, TrackDetail, TrackList } from '../components/tracks/TrackReport';
 import { SharedHeader, ShareNote } from '../components/ui/AppHeader';
 import { Skeleton } from '../components/ui/Skeleton';
@@ -46,9 +48,23 @@ export default function SharedTracks() {
   }
 
   if (data.type !== 'tracks') return <Navigate to={`/${ROUTES[data.type]}/${token}`} replace />;
-  return <SharedTracksView data={data} />;
+  return <SharedRouteReport data={data} />;
 }
 
+// Reporte de recorridos compartido: el mismo documento Madeyso que en la parte privada
+function SharedRouteReport({ data }) {
+  const chapters = useMemo(() => buildChapters(data.tracks, data.parkings), [data]);
+  return (
+    <RouteReportView
+      chapters={chapters}
+      period={reportPeriod(chapters)}
+      expiresAt={data.expires_at}
+      fileStem={`reporte-recorridos-${localDateKey(new Date())}`}
+    />
+  );
+}
+
+// Explorador de recorridos dentro de un mapa compartido (pestaña Recorridos).
 // `nav`: secciones del encabezado. `win`: días a los que se recortan los recorridos
 // (las fechas con las que se compartió el mapa).
 export function SharedTracksView({ data, nav, win }) {

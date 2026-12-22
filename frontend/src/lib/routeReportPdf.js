@@ -1,0 +1,335 @@
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import { formatMinutes, plural } from './format';
+import { localDateKey } from './parkingGroups';
+import { renderRouteImage } from './routeImage';
+import { chapterSpan, chapterTitle, dayStrip, longestStop, reportTotals } from './routeReport';
+import { formatClock, formatKm } from './trackSummary';
+
+// PDF tamaño carta del reporte de recorridos, con la misma voz que la página:
+// portada verde con el logo y el índice, y una hoja por recorrido con la lámina del
+// mapa, las cifras y la tabla de paradas. Medidas en puntos (612 × 792).
+
+const PAGE_W = 612;
+const PAGE_H = 792;
+const MIN_MAP_H = 200;
+const M = 48; // margen
+const CONTENT_W = PAGE_W - M * 2;
+const COLOR = {
+  deep: [11, 61, 44],
+  green: [0, 168, 90],
+  greenInk: [0, 115, 62],
+  red: [217, 0, 18],
+  redWash: [253, 240, 240],
+  ink: [35, 31, 32],
+  ink3: [92, 101, 96],
+  rule: [211, 218, 213],
+  ruleSoft: [231, 236, 232],
+  openingInk: [207, 230, 217],
+};
+
+const FONTS = [
+  ['spectral-500.ttf', 'Spectral', 'normal'],
+  ['spectral-600.ttf', 'Spectral', 'bold'],
+  ['public-sans-400.ttf', 'PublicSans', 'normal'],
+  ['public-sans-700.ttf', 'PublicSans', 'bold'],
+  ['public-sans-600.ttf', 'PublicSansSemi', 'normal'],
+];
+
+const fontCache = new Map();
+async function loadBinary(url) {
+  if (!fontCache.has(url)) {
+    fontCache.set(url, fetch(url).then((res) => {
+      if (!res.ok) throw new Error(`No se pudo cargar ${url}`);
+      return res.arrayBuffer();
+    }).then((buf) => {
+      let binary = '';
+      const bytes = new Uint8Array(buf);
+      for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      return btoa(binary);
+    }));
+  }
+  return fontCache.get(url);
+}
+
+async function registerFonts(doc) {
+  const files = await Promise.all(FONTS.map(([file]) => loadBinary(`/fonts/pdf/${file}`)));
+  FONTS.forEach(([file, family, style], i) => {
+    doc.addFileToVFS(file, files[i]);
+    doc.addFont(file, family, style);
+  });
+}
+
+async function loadLogo() {
+  const res = await fetch('/brand/logo-madeyso.png');
+  if (!res.ok) throw new Error('No se pudo cargar el logo');
+  const blob = await res.blob();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+const LOGO_RATIO = 256 / 753;
+
+const font = (doc, family, style, size, color = COLOR.ink) => {
+  doc.setFont(family, style);
+  doc.setFontSize(size);
+  doc.setTextColor(...color);
+};
+
+const sameDay = (a, b) => localDateKey(a) === localDateKey(b);
+const dayMonth = (d) => d.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
+
+function drawCover(doc, { logo, period, totals, chapters }) {
+  const bandH = 292;
+  doc.setFillColor(...COLOR.deep);
+  doc.rect(0, 0, PAGE_W, bandH, 'F');
+
+  // Logo sobre placa blanca
+  const logoW = 200;
+  const logoH = logoW * LOGO_RATIO;
+  doc.setFillColor(255, 255, 255);
+  doc.roundedRect(M, 54, logoW + 24, logoH + 20, 3, 3, 'F');
+  doc.addImage(logo, 'PNG', M + 12, 64, logoW, logoH, 'logo');
+
+  font(doc, 'Spectral', 'normal', 38, [255, 255, 255]);
+  doc.text('Reporte de recorridos', M, 196);
+  font(doc, 'PublicSans', 'normal', 13, COLOR.openingInk);
+  doc.text(period, M, 224);
+  const km = formatKm(totals.km);
+  doc.text(`${totals.units} ${plural(totals.units, 'unidad', 'unidades')} · ${totals.tracks} ${plural(totals.tracks, 'recorrido')} · ${km} · ${totals.stops} ${plural(totals.stops, 'parada')}`, M, 244);
+  doc.setFillColor(155, 203, 52); // lima, solo como filete de la apertura
+  doc.rect(M, 262, 56, 3, 'F');
+
+  font(doc, 'Spectral', 'bold', 17);
+  doc.text('Unidades en este reporte', M, bandH + 50);
+  doc.setDrawColor(...COLOR.green);
+  doc.setLineWidth(1.5);
+  doc.line(M, bandH + 60, PAGE_W - M, bandH + 60);
+
+  autoTable(doc, {
+    startY: bandH + 68,
+    margin: { left: M, right: M, top: 84, bottom: 56 },
+    head: [['Unidad', 'Cuándo', 'Recorrido', 'Paradas', 'Detenido']],
+    body: chapters.map(({ summary: s }) => [chapterTitle(s), chapterSpan(s), formatKm(s.distanceKm), String(s.stops.length), formatMinutes(s.parkedMinutes)]),
+    foot: chapters.length > 1 ? [['Total', '', formatKm(totals.km), String(totals.stops), formatMinutes(totals.parkedMinutes)]] : undefined,
+    ...tableStyle(),
+    columnStyles: { 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 0: { font: 'PublicSansSemi', fontStyle: 'normal' } },
+    didParseCell: (data) => {
+      if (data.section !== 'body' && data.column.index >= 2) data.cell.styles.halign = 'right';
+    },
+  });
+}
+
+function tableStyle() {
+  return {
+    theme: 'plain',
+    styles: { font: 'PublicSans', fontSize: 9.5, textColor: COLOR.ink, cellPadding: { top: 6, bottom: 6, left: 6, right: 6 }, lineColor: COLOR.ruleSoft, lineWidth: { bottom: 0.6 } },
+    headStyles: { font: 'PublicSansSemi', fontStyle: 'normal', fontSize: 8.5, textColor: COLOR.ink3, lineColor: COLOR.ink, lineWidth: { bottom: 0.9 } },
+    footStyles: { font: 'PublicSansSemi', fontStyle: 'normal', textColor: COLOR.ink, lineColor: COLOR.ink, lineWidth: { top: 0.9 } },
+  };
+}
+
+async function drawChapter(doc, { summary: s, points }) {
+  doc.addPage();
+  let y = 100;
+  font(doc, 'Spectral', 'bold', 22);
+  doc.text(chapterTitle(s), M, y);
+  y += 18;
+  font(doc, 'PublicSans', 'normal', 10.5, COLOR.ink3);
+  doc.text(chapterSpan(s), M, y);
+  y += 10;
+  doc.setDrawColor(...COLOR.green);
+  doc.setLineWidth(1.5);
+  doc.line(M, y, PAGE_W - M, y);
+  y += 14;
+
+  const longest = longestStop(s);
+  const flagText = longest
+    ? `Donde estuvo más tiempo: ${longest.place || `parada ${longest.index}`}, ${formatMinutes(longest.minutes)} (parada ${longest.index})`
+    : null;
+  font(doc, 'PublicSansSemi', 'normal', 10);
+  const flagLines = flagText ? doc.splitTextToSize(flagText, CONTENT_W - 34) : [];
+  const flagH = flagText ? flagLines.length * 13 + 14 : 0;
+
+  // Una hoja por recorrido: si la tabla de paradas no cabe bajo la lámina completa, la lámina
+  // se achica (hasta un mínimo) en vez de mandar las últimas paradas a otra hoja.
+  const tableH = s.stops.length ? 26 + s.stops.length * 23.5 : 20;
+  const below = 13 + 30 + 44 + 40 + (flagH ? flagH + 16 : 0) + tableH;
+  const fullH = CONTENT_W * (400 / 760);
+  const mapH = Math.max(MIN_MAP_H, Math.min(fullH, PAGE_H - 56 - y - below));
+  let image = null;
+  try {
+    image = await renderRouteImage({
+      key: s.id,
+      points,
+      stops: s.stops,
+      longestId: longest?.id,
+      height: Math.round((760 * mapH) / CONTENT_W),
+    });
+  } catch {
+    image = null;
+  }
+  if (image) {
+    doc.addImage(image, 'JPEG', M, y, CONTENT_W, mapH, `mapa-${s.id}`, 'FAST');
+  } else {
+    doc.setDrawColor(...COLOR.rule);
+    doc.setLineDashPattern([3, 3], 0);
+    doc.rect(M, y, CONTENT_W, mapH);
+    doc.setLineDashPattern([], 0);
+    font(doc, 'PublicSans', 'normal', 10, COLOR.ink3);
+    doc.text('Sin puntos GPS para dibujar la ruta.', PAGE_W / 2, y + mapH / 2, { align: 'center' });
+  }
+  y += mapH + 13;
+
+  // Leyenda de la lámina, igual que en la app
+  let lx = M;
+  const legend = (draw, text) => {
+    draw(lx + 5, y - 3);
+    font(doc, 'PublicSans', 'normal', 8.5, COLOR.ink3);
+    doc.text(text, lx + 14, y);
+    lx += 14 + doc.getTextWidth(text) + 16;
+  };
+  if (points.length > 1) {
+    legend((x, cy) => { doc.setDrawColor(...COLOR.deep); doc.setLineWidth(1.6); doc.setFillColor(255, 255, 255); doc.circle(x, cy, 3.4, 'FD'); }, 'Salida');
+    legend((x, cy) => { doc.setFillColor(...COLOR.deep); doc.rect(x - 3.8, cy - 3.8, 7.6, 7.6, 'F'); doc.setFillColor(255, 255, 255); doc.rect(x - 1.3, cy - 1.3, 2.6, 2.6, 'F'); }, 'Llegada');
+  }
+  if (s.stops.length) legend((x, cy) => { doc.setFillColor(...COLOR.deep); doc.circle(x, cy, 4, 'F'); }, 'Parada, en orden');
+  if (longest) legend((x, cy) => { doc.setFillColor(...COLOR.red); doc.circle(x, cy, 4, 'F'); }, 'Donde estuvo más tiempo');
+  y += 30;
+
+  // Cuatro cifras en fila, cada una con su rótulo literal
+  const figures = [
+    ['Recorrido', formatKm(s.distanceKm)],
+    ['Paradas', String(s.stops.length)],
+    ['Detenido', formatMinutes(s.parkedMinutes)],
+    ['En marcha', formatMinutes(s.movingMinutes)],
+  ];
+  const colW = (CONTENT_W - 3 * 18) / 4;
+  figures.forEach(([label, value], i) => {
+    const x = M + i * (colW + 18);
+    doc.setDrawColor(...COLOR.rule);
+    doc.setLineWidth(0.6);
+    doc.line(x, y - 12, x + colW, y - 12);
+    font(doc, 'PublicSans', 'normal', 9, COLOR.ink3);
+    doc.text(label, x, y);
+    font(doc, 'Spectral', 'normal', 20, COLOR.deep);
+    doc.text(value, x, y + 22);
+  });
+  y += 44;
+
+  y = drawDayStrip(doc, s, longest, y);
+
+  if (flagText) {
+    font(doc, 'PublicSansSemi', 'normal', 10);
+    doc.setFillColor(...COLOR.redWash);
+    doc.rect(M, y, CONTENT_W, flagH, 'F');
+    drawFlag(doc, M + 10, y + 7);
+    doc.text(flagLines, M + 26, y + 17);
+    y += flagH + 16;
+  }
+
+  if (s.stops.length === 0) {
+    font(doc, 'PublicSans', 'normal', 10, COLOR.ink3);
+    doc.text('Este recorrido no trae paradas registradas.', M, y + 10);
+    return;
+  }
+
+  const multiDay = !sameDay(s.start, s.end);
+  const when = (d) => (multiDay || !sameDay(d, s.start) ? `${dayMonth(d)}, ${formatClock(d)}` : formatClock(d));
+  autoTable(doc, {
+    startY: y,
+    margin: { left: M, right: M, top: 84, bottom: 56 },
+    head: [['#', 'Dónde se detuvo', 'Llegada', 'Salida', 'Cuánto tiempo']],
+    body: s.stops.map((stop) => [String(stop.index), stop.place || '—', when(stop.arrival), when(stop.departure), formatMinutes(stop.minutes)]),
+    ...tableStyle(),
+    columnStyles: {
+      0: { cellWidth: 26, font: 'PublicSans', fontStyle: 'bold', textColor: COLOR.deep },
+      2: { halign: 'right', cellWidth: 74 },
+      3: { halign: 'right', cellWidth: 74 },
+      4: { halign: 'right', cellWidth: 80 },
+    },
+    didParseCell: (data) => {
+      if (data.section === 'head' && data.column.index >= 2) data.cell.styles.halign = 'right';
+      if (data.section === 'body' && longest && s.stops[data.row.index]?.id === longest.id) {
+        data.cell.styles.fillColor = COLOR.redWash;
+        if (data.column.index === 0) data.cell.styles.textColor = COLOR.red;
+      }
+    },
+  });
+}
+
+// La misma bandera que la app: asta y paño rojo
+function drawFlag(doc, x, y) {
+  doc.setDrawColor(...COLOR.red);
+  doc.setLineWidth(1.3);
+  doc.line(x, y, x, y + 12);
+  doc.setFillColor(...COLOR.red);
+  doc.triangle(x, y, x + 9, y + 3.2, x, y + 6.6, 'F');
+}
+
+// Jornada de salida a llegada: verde en marcha, verde profundo cada parada, rojo la más larga
+function drawDayStrip(doc, s, longest, y) {
+  const h = 14;
+  doc.setFillColor(...COLOR.ruleSoft);
+  doc.rect(M, y, CONTENT_W, h, 'F');
+  for (const seg of dayStrip(s)) {
+    const x = M + seg.from * CONTENT_W;
+    const w = (seg.to - seg.from) * CONTENT_W;
+    if (seg.kind === 'moving') {
+      doc.setFillColor(...COLOR.green);
+      doc.rect(x, y + 5, w, h - 10, 'F');
+    } else {
+      doc.setFillColor(...(seg.stop.id === longest?.id ? COLOR.red : COLOR.deep));
+      doc.rect(x + 0.4, y, Math.max(0.8, w - 0.8), h, 'F');
+      if (w > 16) {
+        font(doc, 'PublicSans', 'bold', 7.5, [255, 255, 255]);
+        doc.text(String(seg.stop.index), x + w / 2, y + 9.8, { align: 'center' });
+      }
+    }
+  }
+  font(doc, 'PublicSans', 'normal', 8.5, COLOR.ink3);
+  doc.text(`Salida ${formatClock(s.start)}`, M, y + h + 11);
+  doc.text(`Llegada ${formatClock(s.end)}`, PAGE_W - M, y + h + 11, { align: 'right' });
+  return y + h + 26;
+}
+
+// Encabezado corrido y pie con número de página en todas las hojas menos la portada
+function drawRunningParts(doc, { logo, period }) {
+  const pages = doc.getNumberOfPages();
+  for (let i = 1; i <= pages; i++) {
+    doc.setPage(i);
+    if (i > 1) {
+      const logoW = 96;
+      doc.addImage(logo, 'PNG', M, 30, logoW, logoW * LOGO_RATIO, 'logo');
+      font(doc, 'PublicSans', 'normal', 9, COLOR.ink3);
+      doc.text(`Reporte de recorridos · ${period}`, PAGE_W - M, 46, { align: 'right' });
+      doc.setDrawColor(...COLOR.rule);
+      doc.setLineWidth(0.6);
+      doc.line(M, 72, PAGE_W - M, 72);
+    }
+    doc.setDrawColor(...COLOR.green);
+    doc.setLineWidth(1);
+    doc.line(M, PAGE_H - 40, PAGE_W - M, PAGE_H - 40);
+    font(doc, 'PublicSans', 'normal', 8.5, COLOR.ink3);
+    doc.text('Madeyso Ferretería · Hazlo bien, hazlo mejor', M, PAGE_H - 26);
+    doc.text(`Página ${i} de ${pages}`, PAGE_W - M, PAGE_H - 26, { align: 'right' });
+  }
+}
+
+export async function downloadRouteReportPdf({ chapters, period, fileName }) {
+  const doc = new jsPDF({ unit: 'pt', format: 'letter', compress: true });
+  const [logo] = await Promise.all([loadLogo(), registerFonts(doc)]);
+  const totals = reportTotals(chapters);
+  doc.setProperties({ title: `Reporte de recorridos · ${period}`, author: 'Madeyso Ferretería', subject: 'Recorridos GPS de la flota' });
+
+  drawCover(doc, { logo, period, totals, chapters });
+  for (const chapter of chapters) {
+    // eslint-disable-next-line no-await-in-loop -- un mapa a la vez: cada uno pide sus mosaicos
+    await drawChapter(doc, chapter);
+  }
+  drawRunningParts(doc, { logo, period });
+  doc.save(fileName);
+}

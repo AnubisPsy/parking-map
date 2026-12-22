@@ -8,9 +8,6 @@ export const PALETTE = [
 
 export const NEUTRAL = '#8a8983';
 
-// Gráficas de una sola serie: un único color, la categoría ya la indica su etiqueta
-export const CHART_COLOR = '#2a78d6';
-
 // Cada sucursal conserva su color en todas las vistas
 export const BRANCH_COLORS = {
   CARACAS: PALETTE[0], CENTRO: PALETTE[1], DIXON: PALETTE[2], GIBSON: PALETTE[3],

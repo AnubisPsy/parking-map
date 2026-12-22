@@ -1,0 +1,480 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-22T17:14:14+00:00",
+  "title": "Design System: Reportes Madeyso",
+  "extensions": {
+    "colorMeta": {
+      "verde-profundo": {
+        "role": "primary",
+        "displayName": "Verde profundo",
+        "canonical": "#0b3d2c",
+        "tonalRamp": [
+          "#010f08",
+          "#122b21",
+          "#2a4a3c",
+          "#436b5a",
+          "#5f8e7a",
+          "#87b09d",
+          "#b0d3c2",
+          "#d9f7e9"
+        ]
+      },
+      "verde-profundo-hover": {
+        "role": "primary",
+        "displayName": "Verde profundo, hover",
+        "canonical": "#0f4d38",
+        "tonalRamp": [
+          "#000f08",
+          "#0c2c20",
+          "#244b3b",
+          "#3c6d59",
+          "#579078",
+          "#81b29c",
+          "#abd4c1",
+          "#d5f8e8"
+        ]
+      },
+      "verde-madeyso": {
+        "role": "primary",
+        "displayName": "Verde Madeyso",
+        "canonical": "#00a85a",
+        "tonalRamp": [
+          "#001300",
+          "#003109",
+          "#00531f",
+          "#007737",
+          "#009d50",
+          "#52be7a",
+          "#89e0a4",
+          "#bcffd0"
+        ]
+      },
+      "verde-tinta": {
+        "role": "primary",
+        "displayName": "Verde tinta",
+        "canonical": "#00733e",
+        "tonalRamp": [
+          "#001102",
+          "#002f13",
+          "#084f2b",
+          "#217244",
+          "#3b9760",
+          "#6db987",
+          "#9bdbaf",
+          "#c9fed9"
+        ]
+      },
+      "verde-tinta-hover": {
+        "role": "primary",
+        "displayName": "Verde tinta, hover",
+        "canonical": "#005f33",
+        "tonalRamp": [
+          "#001103",
+          "#012e16",
+          "#174e2e",
+          "#2e7149",
+          "#489565",
+          "#76b68b",
+          "#a2d9b3",
+          "#cefcdc"
+        ]
+      },
+      "lima": {
+        "role": "tertiary",
+        "displayName": "Lima",
+        "canonical": "#9bcb34",
+        "tonalRamp": [
+          "#041000",
+          "#182d00",
+          "#304d00",
+          "#4b6f00",
+          "#689300",
+          "#8db63d",
+          "#b4d878",
+          "#ddfcad"
+        ]
+      },
+      "rojo-madeyso": {
+        "role": "secondary",
+        "displayName": "Rojo Madeyso",
+        "canonical": "#d90012",
+        "tonalRamp": [
+          "#2a0000",
+          "#560000",
+          "#850000",
+          "#b80610",
+          "#eb2b28",
+          "#ff6a5c",
+          "#ff9b8c",
+          "#ffcbbc"
+        ]
+      },
+      "rojo-lavado": {
+        "role": "secondary",
+        "displayName": "Rojo lavado",
+        "canonical": "#fdf0f0",
+        "tonalRamp": [
+          "#0e0a0a",
+          "#292323",
+          "#474040",
+          "#685f5f",
+          "#8b7f7f",
+          "#aca2a2",
+          "#d0c7c7",
+          "#f4ecec"
+        ]
+      },
+      "tinta": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "#231f20",
+        "tonalRamp": [
+          "#0c0b0b",
+          "#272425",
+          "#444142",
+          "#646061",
+          "#868182",
+          "#a8a4a5",
+          "#ccc8c9",
+          "#f1edee"
+        ]
+      },
+      "tinta-2": {
+        "role": "neutral",
+        "displayName": "Tinta 2",
+        "canonical": "#434a46",
+        "tonalRamp": [
+          "#090c0a",
+          "#222624",
+          "#3e4340",
+          "#5d635f",
+          "#7d8480",
+          "#a0a7a3",
+          "#c5cbc7",
+          "#ebf0ed"
+        ]
+      },
+      "tinta-3": {
+        "role": "neutral",
+        "displayName": "Tinta 3",
+        "canonical": "#5c6560",
+        "tonalRamp": [
+          "#090c0a",
+          "#222624",
+          "#3d4440",
+          "#5c635f",
+          "#7c8580",
+          "#9fa7a3",
+          "#c4cbc7",
+          "#eaf0ed"
+        ]
+      },
+      "regla": {
+        "role": "neutral",
+        "displayName": "Regla",
+        "canonical": "#d3dad5",
+        "tonalRamp": [
+          "#0a0c0a",
+          "#232624",
+          "#3f4340",
+          "#5d635f",
+          "#7e8480",
+          "#a1a7a3",
+          "#c6cbc7",
+          "#ebf0ed"
+        ]
+      },
+      "regla-suave": {
+        "role": "neutral",
+        "displayName": "Regla suave",
+        "canonical": "#e7ece8",
+        "tonalRamp": [
+          "#0a0c0a",
+          "#232624",
+          "#404340",
+          "#5f625f",
+          "#7f8480",
+          "#a2a6a3",
+          "#c7cac7",
+          "#ecefed"
+        ]
+      },
+      "borde-fuerte": {
+        "role": "neutral",
+        "displayName": "Borde fuerte",
+        "canonical": "#aab5ae",
+        "tonalRamp": [
+          "#090c0a",
+          "#212723",
+          "#3d4440",
+          "#5b645e",
+          "#7b857f",
+          "#9ea8a2",
+          "#c3cbc6",
+          "#eaf0ec"
+        ]
+      },
+      "lavado-verde": {
+        "role": "neutral",
+        "displayName": "Lavado verde",
+        "canonical": "#f2f7f4",
+        "tonalRamp": [
+          "#0a0c0b",
+          "#232624",
+          "#404341",
+          "#5f6260",
+          "#7f8481",
+          "#a2a6a4",
+          "#c7cac8",
+          "#ecefed"
+        ]
+      },
+      "hover-verde": {
+        "role": "neutral",
+        "displayName": "Hover verde",
+        "canonical": "#eaf2ed",
+        "tonalRamp": [
+          "#090c0a",
+          "#222624",
+          "#3f4340",
+          "#5d635f",
+          "#7d8480",
+          "#a0a7a3",
+          "#c5cbc7",
+          "#ebf0ed"
+        ]
+      },
+      "tinta-apertura": {
+        "role": "neutral",
+        "displayName": "Tinta de apertura",
+        "canonical": "#cfe6d9",
+        "tonalRamp": [
+          "#060d09",
+          "#1d2822",
+          "#38463e",
+          "#55665c",
+          "#73887d",
+          "#98aaa0",
+          "#becec5",
+          "#e5f2eb"
+        ]
+      },
+      "papel": {
+        "role": "neutral",
+        "displayName": "Papel",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "El título del reporte en la apertura."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Encabezado de cada capítulo: la unidad y su placa."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Títulos de sección con regla verde y el estado vacío."
+      },
+      "figure": {
+        "displayName": "Cifra",
+        "purpose": "Cifras clave en verde profundo, siempre bajo su rótulo literal."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Tablas, banderas e introducciones, con números tabulares."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Rótulos de cifras, pies de lámina y metadatos."
+      },
+      "table-head": {
+        "displayName": "Encabezado de tabla",
+        "purpose": "Encabezados de columna sobre la regla de tinta."
+      }
+    },
+    "shadows": [
+      {
+        "name": "filete-segmento",
+        "value": "inset 1px 0 #ffffff, inset -1px 0 #ffffff",
+        "purpose": "Separa los bloques de parada contiguos en la franja de la jornada. No es elevación."
+      },
+      {
+        "name": "contorno-leyenda",
+        "value": "0 0 0 1px #d3dad5",
+        "purpose": "Contorno de los puntos de la leyenda de la lámina. No es elevación."
+      }
+    ],
+    "motion": [
+      {
+        "name": "hover",
+        "value": "background 0.15s",
+        "purpose": "Cambio de fondo de botones y filas al pasar; el sistema no tiene otra animación propia."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "telefono",
+        "value": "820px"
+      },
+      {
+        "name": "impresion",
+        "value": "print"
+      }
+    ],
+    "pdf": {
+      "file": "src/lib/routeReportPdf.js",
+      "format": "carta",
+      "fonts": [
+        "Spectral 500",
+        "Spectral 600",
+        "Public Sans 400",
+        "Public Sans 600",
+        "Public Sans 700"
+      ],
+      "fontPath": "public/fonts/pdf",
+      "colorFormat": "RGB, mismos valores que la hoja de estilos"
+    },
+    "scope": {
+      "selector": ".memoria",
+      "stylesheet": "src/styles/memoria.css",
+      "outsideScope": "La app de operación (mapa, recorridos, barra superior) conserva su estilo en src/index.css: gris cálido con acento azul #256abf, sin tokens Madeyso."
+    }
+  },
+  "components": [
+    {
+      "name": "Apertura",
+      "kind": "custom",
+      "refersTo": "apertura",
+      "description": "Banda verde profundo que abre cada reporte: logo en placa blanca, título en serif y acciones.",
+      "html": "<section class=\"ds-apertura\"><span class=\"ds-placa\">MADEYSO</span><div><a class=\"ds-volver\" href=\"#\">&#8592; Reportes</a><h1 class=\"ds-titulo\">Reporte de recorridos</h1><p class=\"ds-sub\">1–3 dic 2026 · 3 unidades · 5 recorridos · 62.7 km</p></div><div class=\"ds-acciones\"><button class=\"ds-btn-ap-sec\">Compartir</button><button class=\"ds-btn-ap-pri\">Descargar PDF</button></div></section>",
+      "css": ".ds-apertura{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px 32px;background:#0b3d2c;color:#fff;padding:22px 40px;font-family:'Public Sans','Segoe UI',system-ui,sans-serif;} .ds-placa{background:#fff;border-radius:4px;padding:10px 14px;color:#00a85a;font-weight:800;letter-spacing:.02em} .ds-volver{display:inline-block;margin-bottom:4px;font-size:13px;font-weight:500;color:#cfe6d9;text-decoration:none} .ds-volver:hover{color:#fff;text-decoration:underline;text-underline-offset:3px} .ds-titulo{margin:0;font-family:Spectral,Georgia,'Times New Roman',serif;font-weight:500;font-size:40px;line-height:1.08;letter-spacing:-0.012em} .ds-sub{margin:6px 0 0;font-size:15px;color:#cfe6d9} .ds-acciones{display:flex;gap:8px} .ds-apertura :focus-visible{outline:2px solid #9bcb34;outline-offset:2px} .ds-btn-ap-pri,.ds-btn-ap-sec{min-height:38px;padding:0 14px;border-radius:4px;font:inherit;font-size:14px;cursor:pointer;transition:background .15s} .ds-btn-ap-pri{background:#fff;color:#0b3d2c;border:1px solid #fff;font-weight:600} .ds-btn-ap-pri:hover{background:#e3f1e9} .ds-btn-ap-sec{background:transparent;color:#fff;border:1px solid rgba(207,230,217,.55)} .ds-btn-ap-sec:hover{background:#0f4d38}"
+    },
+    {
+      "name": "Botón principal en el documento",
+      "kind": "button",
+      "refersTo": "boton-documento-principal",
+      "description": "Acción principal sobre el papel blanco.",
+      "html": "<button class=\"ds-btn-doc\">Importar reporte</button>",
+      "css": ".ds-btn-doc{background:#0b3d2c;color:#fff;border:0;border-radius:4px;min-height:36px;padding:0 16px;font-family:'Public Sans','Segoe UI',system-ui,sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s} .ds-btn-doc:hover{background:#0f4d38} .ds-btn-doc:focus-visible{outline:2px solid #00733e;outline-offset:2px}"
+    },
+    {
+      "name": "Pestañas",
+      "kind": "nav",
+      "refersTo": "pestanas",
+      "description": "Secciones del reporte bajo la apertura; la activa con regla verde de 3 px.",
+      "html": "<nav class=\"ds-tabs\"><button aria-current=\"page\">Resumen</button><button>Ralentí</button><button>Voltaje</button></nav>",
+      "css": ".ds-tabs{display:flex;gap:4px;background:#fff;border-bottom:1px solid #d3dad5;padding:0 24px;font-family:'Public Sans','Segoe UI',system-ui,sans-serif;} .ds-tabs button{min-height:46px;padding:0 14px;background:none;border:0;border-bottom:3px solid transparent;font:inherit;font-size:14px;color:#434a46;cursor:pointer} .ds-tabs button:hover{color:#231f20;background:#eaf2ed} .ds-tabs button[aria-current=page]{border-bottom-color:#00a85a;color:#231f20} .ds-tabs button:focus-visible{outline:2px solid #00733e;outline-offset:-2px}"
+    },
+    {
+      "name": "Campo de filtro",
+      "kind": "input",
+      "refersTo": "barra-filtros",
+      "description": "Campos y atajos de fecha sobre el lavado verde de la barra de filtros.",
+      "html": "<div class=\"ds-filtros\"><label>Desde <input class=\"ds-input\" type=\"date\" value=\"2026-12-01\"></label><button class=\"ds-preset\">Ayer</button></div>",
+      "css": ".ds-filtros{display:flex;gap:8px 14px;align-items:center;background:#f2f7f4;border-bottom:1px solid #d3dad5;padding:10px 24px;font-family:'Public Sans','Segoe UI',system-ui,sans-serif;font-size:13px;color:#434a46} .ds-filtros label{display:flex;gap:6px;align-items:center} .ds-input,.ds-preset{background:#fff;border:1px solid #aab5ae;border-radius:4px;min-height:32px;padding:0 8px;font:inherit;color:#231f20} .ds-preset{cursor:pointer} .ds-preset:hover{background:#eaf2ed} .ds-input:focus-visible,.ds-preset:focus-visible{outline:2px solid #00733e;outline-offset:1px}"
+    },
+    {
+      "name": "Cifras con rótulo",
+      "kind": "card",
+      "refersTo": "cifra",
+      "description": "Cuatro cifras en serif verde profundo, cada una bajo su rótulo literal y una regla fina.",
+      "html": "<dl class=\"ds-cifras\"><div><dt>Recorrido</dt><dd>10.4 km</dd></div><div><dt>Paradas</dt><dd>5</dd></div><div><dt>Detenido</dt><dd>6 h 25 min</dd></div><div><dt>En marcha</dt><dd>1 h 30 min</dd></div></dl>",
+      "css": ".ds-cifras{display:grid;grid-template-columns:1fr 1fr;gap:22px 28px;margin:0;max-width:320px;font-family:'Public Sans','Segoe UI',system-ui,sans-serif;} .ds-cifras div{border-top:1px solid #d3dad5;padding-top:10px} .ds-cifras dt{font-size:13px;color:#5c6560} .ds-cifras dd{margin:2px 0 0;font-family:Spectral,Georgia,'Times New Roman',serif;font-weight:500;font-size:30px;line-height:1.1;color:#0b3d2c;white-space:nowrap;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Bandera de la parada más larga",
+      "kind": "custom",
+      "refersTo": "bandera-parada-larga",
+      "description": "Lavado rojo que dice dónde estuvo más tiempo la unidad.",
+      "html": "<p class=\"ds-bandera\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\"/><line x1=\"4\" y1=\"22\" x2=\"4\" y2=\"15\"/></svg><span>Donde estuvo más tiempo: <strong>MUELLE, 3 h 30 min</strong> (parada 2)</span></p>",
+      "css": ".ds-bandera{display:flex;gap:10px;align-items:flex-start;background:#fdf0f0;border-radius:4px;padding:12px 14px;margin:0;font-family:'Public Sans','Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.45;color:#231f20;max-width:320px} .ds-bandera svg{color:#d90012;flex-shrink:0;margin-top:2px} .ds-bandera strong{font-weight:650}"
+    },
+    {
+      "name": "Franja de la jornada",
+      "kind": "custom",
+      "refersTo": "franja-jornada",
+      "description": "De la salida a la llegada en proporción al tiempo: marcha en línea verde, paradas en bloques.",
+      "html": "<div class=\"ds-franja\"><span class=\"m\" style=\"left:0;width:8%\"></span><span class=\"p\" style=\"left:8%;width:16%\"><b>1</b></span><span class=\"m\" style=\"left:24%;width:4%\"></span><span class=\"p l\" style=\"left:28%;width:44%\"><b>2</b></span><span class=\"m\" style=\"left:72%;width:6%\"></span><span class=\"p\" style=\"left:78%;width:22%\"><b>3</b></span></div>",
+      "css": ".ds-franja{position:relative;height:26px;background:#e7ece8;border-radius:2px;overflow:hidden;font-family:'Public Sans','Segoe UI',system-ui,sans-serif;} .ds-franja span{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center} .ds-franja .m{background:#00a85a;top:9px;bottom:9px} .ds-franja .p{background:#0b3d2c;box-shadow:inset 1px 0 #fff,inset -1px 0 #fff} .ds-franja .l{background:#d90012} .ds-franja b{color:#fff;font-size:11.5px;font-weight:700}"
+    },
+    {
+      "name": "Tabla de paradas",
+      "kind": "custom",
+      "refersTo": "tabla-paradas",
+      "description": "La línea del día, de la primera parada a la última; la más larga lavada en rojo.",
+      "html": "<table class=\"ds-tabla\"><thead><tr><th>#</th><th>Dónde se detuvo</th><th class=\"n\">Llegada</th><th class=\"n\">Cuánto tiempo</th></tr></thead><tbody><tr><td class=\"no\">1</td><td class=\"pl\">GIBSON</td><td class=\"n\">06:28</td><td class=\"n\">1 h 5 min</td></tr><tr class=\"l\"><td class=\"no\">2</td><td class=\"pl\">MUELLE <span class=\"tag\">Más tiempo</span></td><td class=\"n\">07:51</td><td class=\"n\">3 h 30 min</td></tr></tbody></table>",
+      "css": ".ds-tabla{width:100%;border-collapse:collapse;font-family:'Public Sans','Segoe UI',system-ui,sans-serif;font-size:14px;font-variant-numeric:tabular-nums;color:#231f20} .ds-tabla th{text-align:left;font-weight:600;font-size:12px;color:#5c6560;padding:10px 12px 8px;border-bottom:1px solid #231f20} .ds-tabla td{padding:10px 12px;border-bottom:1px solid #e7ece8} .ds-tabla .n{text-align:right} .ds-tabla .no{font-weight:700;color:#0b3d2c} .ds-tabla .pl{font-weight:600} .ds-tabla tr.l td{background:#fdf0f0} .ds-tabla tr.l .no{color:#d90012} .ds-tabla .tag{margin-left:8px;font-size:12px;font-weight:600;color:#d90012} .ds-tabla tbody tr:hover td{background:#eaf2ed}"
+    }
+  ],
+  "narrative": {
+    "northStar": "La memoria institucional",
+    "overview": "Este sistema vale solo para la sección Reportes: la lista de reportes, el reporte de recorridos, los semanales y las infracciones, en la app, en los enlaces compartidos y en el PDF tamaño carta. Todo vive bajo la clase `.memoria`, que redefine dentro de los reportes las variables que usa la app (`--accent`, `--ink`, `--border`, `--danger` y las demás) para que apunten a la paleta Madeyso. El resto de Parking Map (mapa, recorridos, barra superior) conserva su estilo propio de operación, definido en `src/index.css`: gris cálido con acento azul, sin tokens Madeyso. No se mezclan: la marca entra solo donde empieza `.memoria`.\n\nCada reporte se lee como un documento impreso de la empresa: una apertura en verde profundo con el logo sobre una placa blanca, y debajo capítulos sobre papel blanco, uno por recorrido, separados por una regla verde. Cada capítulo trae una lámina de mapa grande, cuatro cifras en serif con su rótulo literal, la franja de la jornada en proporción al tiempo y la tabla de paradas en orden. El tono es serio pero elegante: tablas densas y tabulares, reglas finas, ninguna tarjeta con sombra.\n\nRechazado de forma expresa: el tablero SaaS con tarjetas de cifras y el reporte genérico de plataforma de rastreo.",
+    "keyCharacteristics": [
+      "Apertura verde profundo con el logo en placa blanca; es la única superficie oscura.",
+      "Papel blanco, reglas finas y tablas densas en lugar de tarjetas.",
+      "Títulos y cifras en Spectral; texto, rótulos y tablas en Public Sans con números tabulares.",
+      "El rojo del logo marca solo la parada más larga y las alertas.",
+      "La app, el enlace compartido y el PDF dicen lo mismo con los mismos colores."
+    ],
+    "rules": [
+      {
+        "name": "The Rojo Reservado Rule",
+        "body": "El rojo marca una sola cosa por recorrido: dónde estuvo más tiempo la unidad. Fuera de eso, solo alertas y cambios al alza en incidencias.",
+        "section": "colors"
+      },
+      {
+        "name": "The Un Solo Oscuro Rule",
+        "body": "El verde profundo como fondo de superficie existe solo en la apertura. En el documento aparece en piezas pequeñas (cifras, marcadores, bloques de parada, el botón principal); la superficie es papel blanco.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tres Medios Rule",
+        "body": "La pantalla, el PDF (`routeReportPdf.js`, colores en RGB) y la lámina del mapa (`routeImage.js`) usan los mismos valores. Un color que cambia aquí cambia en los tres.",
+        "section": "colors"
+      },
+      {
+        "name": "The Rótulo Literal Rule",
+        "body": "Cada cifra lleva encima su rótulo en palabras llanas («Recorrido», «Detenido», «En marcha»), sin íconos que lo sustituyan: dentro de `.memoria` los íconos de las cifras se ocultan.",
+        "section": "typography"
+      },
+      {
+        "name": "The Serif Para Leer Rule",
+        "body": "Spectral solo en títulos y cifras. Rótulos, tablas, botones y filtros van en Public Sans.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sin Tarjetas Rule",
+        "body": "Dentro de `.memoria` las tarjetas de la app pierden borde, radio y fondo. Una pieza se separa de otra por una regla y por espacio, nunca por una caja con sombra.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do limitar los tokens Madeyso al interior de `.memoria`; la app de operación conserva su gris cálido con acento azul.",
+      "Do separar piezas con reglas de 1 px (`regla`) y capítulos con una regla de 2 px en verde Madeyso.",
+      "Do poner cada cifra en Spectral verde profundo bajo su rótulo literal en Public Sans de 13 px.",
+      "Do usar números tabulares en todo el documento y alinear a la derecha las columnas numéricas.",
+      "Do cambiar un color a la vez en la hoja de estilos, el PDF y la lámina del mapa.",
+      "Do apilar las tablas en bloques por fila en teléfono en lugar de dar desplazamiento lateral."
+    ],
+    "donts": [
+      "Don't usar tarjetas con sombra ni cuadrículas de tarjetas de cifras al estilo tablero SaaS.",
+      "Don't usar el rojo para nada que no sea la parada más larga, las alertas o un cambio al alza en incidencias.",
+      "Don't usar el verde Madeyso (`verde-madeyso`) para texto sobre blanco; para texto va el verde tinta.",
+      "Don't llevar el verde profundo como fondo de una superficie o banda fuera de la apertura, ni la lima fuera de ella.",
+      "Don't poner el logo directamente sobre el verde: siempre sobre su placa blanca."
+    ]
+  }
+}

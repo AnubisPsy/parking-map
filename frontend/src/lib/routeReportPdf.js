@@ -156,6 +156,11 @@ function drawCover(doc, { logo, period, totals, chapters }) {
       });
     },
   });
+
+  // Los visores de PDF del navegador abren los enlaces encima del PDF; Ctrl + clic los
+  // abre aparte. En el teléfono y en los lectores instalados no hace falta.
+  font(doc, 'PublicSans', 'normal', 8.5, COLOR.ink3);
+  doc.text('En el navegador, usa Ctrl + clic para abrir los mapas en otra pestaña.', M, doc.lastAutoTable.finalY + 22);
   return rows;
 }
 

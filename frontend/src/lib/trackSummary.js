@@ -103,6 +103,7 @@ export function summarizeTrack(track, parkings) {
   const trips = findTrips({
     stops, points: track.points || [], start, end,
     nameAt: (latitude, longitude) => placeLabel({ latitude, longitude }, places),
+    branches: places,
   });
   for (const stop of stops) {
     stop.atBase = trips?.baseStops.has(stop.id) || false;

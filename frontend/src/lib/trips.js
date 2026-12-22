@@ -1,12 +1,13 @@
 // Viajes de un recorrido: una volqueta que va y vuelve varias veces por la misma calle
 // deja un solo trazo en el mapa. Aquí se cuentan esas idas y vueltas.
 //
-// - La base es el lugar de las paradas que más se repite, contando dónde empezó el día
-//   (en empate gana donde empezó). Si ninguna parada se repite, la base es donde empezó.
-// - Con GPS frecuente, un viaje es cada vez que la unidad se aleja más de 500 m de la
-//   base y vuelve a menos de 250 m, aunque no haya paradas registradas en medio.
-// - Con GPS escaso (lecturas cada varios minutos) se cuentan las paradas: un viaje va de
-//   una salida de la base a la siguiente parada en ella.
+// - Con GPS frecuente, la base es la sucursal registrada a la que el GPS llega más veces
+//   (al menos dos). Si no vuelve a ninguna, el lugar de las paradas, o donde empezó o
+//   terminó el día, al que más vuelve. Un viaje es cada vez que la unidad se aleja más de 500 m de la base y
+//   vuelve a menos de 250 m, aunque no haya paradas registradas en medio.
+// - Con GPS escaso (lecturas cada varios minutos) se cuentan las paradas: la base es el
+//   lugar de las paradas que más se repite, contando dónde empezó el día, y un viaje va
+//   de una salida de la base a la siguiente parada en ella.
 // - Lo que pasó antes de llegar por primera vez a la base no es un viaje. Si el día
 //   termina fuera de la base, el último viaje queda «sin regreso».
 import { plural } from './format';
@@ -20,6 +21,7 @@ const DWELL_KM = 0.1;   // quieto en un radio de 100 m...
 const DWELL_MIN = 5;    // ...al menos 5 minutos: ahí se detuvo
 const DENSE_GPS_MIN = 5; // lecturas cada 5 min o menos: el GPS alcanza para ver las vueltas
 const START_NAME = 'Punto de salida';
+const END_NAME = 'Punto de llegada';
 
 const located = (x) => Number.isFinite(x?.latitude) && Number.isFinite(x?.longitude);
 const letter = (i) => String.fromCharCode(65 + (i % 26)) + (i >= 26 ? Math.floor(i / 26) : '');
@@ -67,6 +69,30 @@ function medianGapMin(points) {
   return gaps[gaps.length >> 1];
 }
 
+// Cuántas veces llega el GPS a un lugar: entrar a menos de BACK_KM cuenta solo si antes
+// se alejó más de AWAY_KM (estar ahí al empezar cuenta como una)
+function gpsVisits(points, place) {
+  let visits = 0;
+  let armed = true;
+  for (const p of points) {
+    const km = distanceKm(place, p);
+    if (km <= BACK_KM) {
+      if (armed) { visits += 1; armed = false; }
+    } else if (km > AWAY_KM) armed = true;
+  }
+  return visits;
+}
+
+// El candidato con más llegadas (dos o más); en empate gana el primero de la lista
+function gpsBase(points, candidates) {
+  let best = null;
+  for (const c of candidates) {
+    const visits = gpsVisits(points, c);
+    if (visits >= 2 && (!best || visits > best.visits)) best = { ...c, visits };
+  }
+  return best;
+}
+
 // Salidas y regresos según el GPS: se aleja más de AWAY_KM y vuelve a menos de BACK_KM
 function tripsFromGps(points, base) {
   const trips = [];
@@ -111,8 +137,9 @@ function farthest(points, from, to, base) {
   return best;
 }
 
-// `nameAt(lat, lng)` pone nombre a un punto suelto del GPS (la sucursal más cercana)
-export function findTrips({ stops, points = [], start, end, nameAt = () => null }) {
+// `nameAt(lat, lng)` pone nombre a un punto suelto del GPS (la sucursal más cercana);
+// `branches` son las sucursales registradas ({ name, lat, lng }), candidatas a base
+export function findTrips({ stops, points = [], start, end, nameAt = () => null, branches = [] }) {
   const { places, placeOf } = stopPlaces(stops);
   const first = points[0], last = points[points.length - 1];
   const startPlace = first ? findPlace(places, { lat: first.lat, lng: first.lng }) : null;
@@ -125,11 +152,15 @@ export function findTrips({ stops, points = [], start, end, nameAt = () => null 
   }
 
   const dense = medianGapMin(points) <= DENSE_GPS_MIN;
-  const base = basePlace
-    ? { lat: basePlace.lat, lng: basePlace.lng, name: basePlace.name }
-    : first ? { lat: first.lat, lng: first.lng, name: nameAt(first.lat, first.lng) || START_NAME } : null;
+  const base = dense
+    ? gpsBase(points, branches.map((b) => ({ lat: b.lat, lng: b.lng, name: b.name }))) || gpsBase(points, [
+      ...places.map((p) => ({ lat: p.lat, lng: p.lng, name: p.name })),
+      { lat: last.lat, lng: last.lng, name: nameAt(last.lat, last.lng) || END_NAME },
+      { lat: first.lat, lng: first.lng, name: nameAt(first.lat, first.lng) || START_NAME },
+    ])
+    : basePlace && { lat: basePlace.lat, lng: basePlace.lng, name: basePlace.name };
   if (!base) return null;
-  const atBase = (stop) => (basePlace ? placeOf.get(stop.id) === basePlace : located(stop) && distanceKm(base, { lat: stop.latitude, lng: stop.longitude }) <= BACK_KM);
+  const atBase = (stop) => located(stop) && distanceKm(base, { lat: stop.latitude, lng: stop.longitude }) <= BACK_KM;
 
   let trips = [];
   if (dense) {
@@ -137,12 +168,12 @@ export function findTrips({ stops, points = [], start, end, nameAt = () => null 
       ...t,
       stops: stops.filter((s) => !atBase(s) && s.arrival >= t.depart && s.arrival <= t.back),
     }));
-  } else if (basePlace) {
+  } else {
     // GPS escaso: las paradas en la base marcan cada regreso
     const endPlace = last ? findPlace(places, { lat: last.lat, lng: last.lng }) : null;
     let current = startPlace === basePlace ? { depart: start, stops: [] } : null;
     for (const stop of stops) {
-      if (atBase(stop)) {
+      if (placeOf.get(stop.id) === basePlace) {
         if (current?.stops.length) trips.push({ ...current, back: stop.arrival, returned: true });
         // Dos paradas seguidas en la base (se movió dentro del patio) no son un viaje
         current = { depart: stop.departure, stops: [] };
@@ -178,7 +209,7 @@ export function findTrips({ stops, points = [], start, end, nameAt = () => null 
     };
   });
 
-  const baseStops = new Set(stops.filter(atBase).map((s) => s.id));
+  const baseStops = new Set(stops.filter((st) => (dense ? atBase(st) : placeOf.get(st.id) === basePlace)).map((st) => st.id));
   return { base: base.name, baseStops, trips: result };
 }
 
@@ -186,6 +217,7 @@ export function findTrips({ stops, points = [], start, end, nameAt = () => null 
 // «En DIXON» → «DIXON»; los nombres de sucursal quedan igual
 function inProse(name) {
   if (name === START_NAME) return 'el punto de salida';
+  if (name === END_NAME) return 'el punto de llegada';
   if (/^A \d/.test(name)) return `un punto a${name.slice(1)}`;
   if (name.startsWith('En ')) return name.slice(3);
   return name;

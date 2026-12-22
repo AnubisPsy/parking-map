@@ -1,80 +1,234 @@
-import { formatClock, formatDate, formatMinutes, googleMapsUrl } from './trackSummary';
+import { formatClock, formatMinutes, googleMapsUrl } from './trackSummary';
+import { longestStop, reportPeriod, reportTotals, totalsLine } from './routeReport';
+
+// Excel de recorridos con la marca Madeyso: encabezado con logo, título y periodo,
+// encabezados de columna en verde profundo, filetes finos y el pie «MADEYSO» al
+// imprimir. Dos hojas, como siempre: «Resumen» (un renglón por recorrido) y
+// «Paradas» (un renglón por parada). Fechas y tiempos son valores de Excel de verdad:
+// se pueden ordenar, filtrar y sumar.
+
+const C = {
+  deep: 'FF0B3D2C',
+  green: 'FF00A85A',
+  greenInk: 'FF00733E',
+  red: 'FFD90012',
+  redWash: 'FFFDF0F0',
+  ink: 'FF231F20',
+  ink3: 'FF5C6560',
+  rule: 'FFD3DAD5',
+  ruleSoft: 'FFE7ECE8',
+  separator: 'FF9FACA4',
+  white: 'FFFFFFFF',
+};
+// Fuentes que tiene cualquier Excel: Georgia hace de serif de informe, Calibri del texto
+const SERIF = 'Georgia';
+const SANS = 'Calibri';
+const HEAD_ROW = 5; // renglón de los encabezados de columna
+
+const DATE_TIME = 'd mmm yyyy hh:mm';
+const DATE = 'd mmm yyyy';
+const CLOCK = 'hh:mm';
+const DURATION = '[h]:mm';
+const KM = '0.0';
+
+// Excel guarda fechas sin zona horaria: se escribe la hora local tal como se ve en la app
+const excelDate = (d) => new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()));
+const days = (minutes) => (Number.isFinite(minutes) ? minutes / 1440 : null);
 
 const SUMMARY_COLUMNS = [
-  ['Unidad', 10], ['Placa', 12], ['Inicio', 17], ['Fin', 17],
-  ['Duración', 14], ['Distancia (km)', 14], ['Paradas', 9],
-  ['Tiempo detenido', 16], ['Tiempo en movimiento', 20], ['Parada más larga', 26],
+  { header: 'Unidad', width: 11, value: (s) => s.unitId, bold: true },
+  { header: 'Placa', width: 12, value: (s) => s.unitName || '' },
+  { header: 'Inicio', width: 18, value: (s) => excelDate(s.start), numFmt: DATE_TIME },
+  { header: 'Fin', width: 18, value: (s) => excelDate(s.end), numFmt: DATE_TIME },
+  { header: 'Duración (h:mm)', width: 11, value: (s) => days(s.totalMinutes), numFmt: DURATION, total: true },
+  { header: 'Distancia (km)', width: 11, value: (s) => Math.round(s.distanceKm * 10) / 10, numFmt: KM, total: true },
+  { header: 'Paradas', width: 9, value: (s) => s.stops.length, total: true },
+  { header: 'Tiempo detenido (h:mm)', width: 12, value: (s) => days(s.parkedMinutes), numFmt: DURATION, total: true },
+  { header: 'Tiempo en movimiento (h:mm)', width: 13, value: (s) => days(s.movingMinutes), numFmt: DURATION, total: true },
+  {
+    header: 'Donde estuvo más tiempo',
+    width: 34,
+    value: (s) => {
+      const l = longestStop(s);
+      return l ? `${l.place || l.address || `Parada ${l.index}`} · ${formatMinutes(l.minutes)} (parada ${l.index}, ${formatClock(l.arrival)})` : '—';
+    },
+  },
 ];
 
 const STOP_COLUMNS = [
-  ['Unidad', 10], ['Placa', 12], ['Fecha', 12], ['Parada', 8], ['Llegada', 9], ['Salida', 9],
-  ['Tiempo detenido', 16], ['Minutos detenido', 16], ['Traslado previo', 15],
-  ['Sucursal', 14], ['Lugar', 26], ['Latitud', 11], ['Longitud', 11], ['Ubicación', 22],
+  { header: 'Unidad', width: 11, value: (s) => s.unitId, bold: true },
+  { header: 'Placa', width: 12, value: (s) => s.unitName || '' },
+  { header: 'Fecha', width: 12, value: (s, st) => excelDate(st.arrival), numFmt: DATE },
+  { header: 'Parada', width: 8, value: (s, st) => st.index, align: 'center' },
+  { header: 'Llegada', width: 9, value: (s, st) => excelDate(st.arrival), numFmt: CLOCK, align: 'center' },
+  { header: 'Salida', width: 9, value: (s, st) => excelDate(st.departure), numFmt: CLOCK, align: 'center' },
+  { header: 'Tiempo detenido (h:mm)', width: 12, value: (s, st) => days(st.minutes), numFmt: DURATION },
+  { header: 'Minutos detenido', width: 11, value: (s, st) => st.minutes },
+  { header: 'Traslado previo (h:mm)', width: 12, value: (s, st) => days(st.travelMinutes), numFmt: DURATION },
+  { header: 'Sucursal', width: 14, value: (s, st) => st.address || '' },
+  { header: 'Lugar', width: 28, value: (s, st) => st.place || '' },
+  { header: 'Latitud', width: 11, value: (s, st) => st.latitude, numFmt: '0.00000' },
+  { header: 'Longitud', width: 11, value: (s, st) => st.longitude, numFmt: '0.00000' },
+  {
+    header: 'Ubicación',
+    width: 20,
+    value: (s, st) => (Number.isFinite(st.latitude) && Number.isFinite(st.longitude)
+      ? { text: 'Ver en Google Maps', hyperlink: googleMapsUrl(st.latitude, st.longitude), tooltip: 'Abrir la ubicación' }
+      : ''),
+    link: true,
+  },
 ];
 
-const MAP_LINK_TEXT = 'Ver en Google Maps';
+const thin = (argb) => ({ style: 'thin', color: { argb } });
 
-function summaryRow(s) {
-  const longest = s.longestStop;
-  return {
-    Unidad: s.unitId,
-    Placa: s.unitName || '',
-    // Un recorrido puede abarcar varios días: inicio y fin llevan su propia fecha
-    Inicio: `${formatDate(s.start)} ${formatClock(s.start)}`,
-    Fin: `${formatDate(s.end)} ${formatClock(s.end)}`,
-    Duración: formatMinutes(s.totalMinutes),
-    'Distancia (km)': Math.round(s.distanceKm * 10) / 10,
-    Paradas: s.stops.length,
-    'Tiempo detenido': formatMinutes(s.parkedMinutes),
-    'Tiempo en movimiento': formatMinutes(s.movingMinutes),
-    'Parada más larga': longest ? `#${longest.index} · ${formatMinutes(longest.minutes)} (${formatClock(longest.arrival)})` : '—',
-  };
-}
-
-function stopRows(s) {
-  return s.stops.map((stop) => ({
-    Unidad: s.unitId,
-    Placa: s.unitName || '',
-    Fecha: formatDate(stop.arrival),
-    Parada: stop.index,
-    Llegada: formatClock(stop.arrival),
-    Salida: formatClock(stop.departure),
-    'Tiempo detenido': formatMinutes(stop.minutes),
-    'Minutos detenido': stop.minutes,
-    'Traslado previo': formatMinutes(stop.travelMinutes),
-    Sucursal: stop.address || '',
-    Lugar: stop.place || '',
-    Latitud: stop.latitude,
-    Longitud: stop.longitude,
-    Ubicación: MAP_LINK_TEXT,
-  }));
-}
-
-function buildSheet(XLSX, rows, columns) {
-  const header = columns.map(([name]) => name);
-  const sheet = XLSX.utils.json_to_sheet(rows, { header });
-  sheet['!cols'] = columns.map(([, width]) => ({ wch: width }));
-  if (rows.length > 0) {
-    sheet['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: rows.length, c: header.length - 1 } }) };
-  }
-  return sheet;
-}
-
-// Un libro con dos hojas: "Resumen" (una fila por recorrido) y "Paradas" (una fila por parada)
-export async function exportTracksToExcel(summaries, fileName) {
-  const XLSX = await import('xlsx');
-  const book = XLSX.utils.book_new();
-
-  XLSX.utils.book_append_sheet(book, buildSheet(XLSX, summaries.map(summaryRow), SUMMARY_COLUMNS), 'Resumen');
-
-  const stops = summaries.flatMap((s) => s.stops.map((stop) => ({ stop, summary: s })));
-  const stopSheet = buildSheet(XLSX, summaries.flatMap(stopRows), STOP_COLUMNS);
-  const linkColumn = STOP_COLUMNS.findIndex(([name]) => name === 'Ubicación');
-  stops.forEach(({ stop }, i) => {
-    const cell = stopSheet[XLSX.utils.encode_cell({ r: i + 1, c: linkColumn })];
-    cell.l = { Target: googleMapsUrl(stop.latitude, stop.longitude), Tooltip: 'Abrir la ubicación' };
+async function loadLogo() {
+  const res = await fetch('/brand/logo-madeyso.png');
+  if (!res.ok) throw new Error('No se pudo cargar el logo');
+  const blob = await res.blob();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
   });
-  XLSX.utils.book_append_sheet(book, stopSheet, 'Paradas');
+}
 
-  XLSX.writeFile(book, fileName, { compression: true });
+// Logo, título, periodo y la regla verde; luego los encabezados de columna
+function addSheet(book, { name, title, subtitle, columns, logoId }) {
+  const ws = book.addWorksheet(name, {
+    properties: { tabColor: { argb: C.deep } },
+    views: [{ state: 'frozen', ySplit: HEAD_ROW, showGridLines: false }],
+    pageSetup: {
+      paperSize: 1, // carta
+      orientation: 'landscape',
+      fitToPage: true,
+      fitToWidth: 1,
+      fitToHeight: 0,
+      margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.6, header: 0.3, footer: 0.3 },
+      printTitlesRow: `${HEAD_ROW}:${HEAD_ROW}`,
+    },
+    headerFooter: { oddFooter: `&L&"${SANS},Bold"&9MADEYSO&R&"${SANS},Regular"&9Página &P de &N` },
+  });
+  ws.columns = columns.map((c) => ({ width: c.width }));
+  const last = columns.length;
+
+  // Logo a la izquierda, en los dos primeros renglones
+  ws.getRow(1).height = 30;
+  ws.getRow(2).height = 20;
+  ws.getRow(3).height = 8;
+  ws.getRow(4).height = 10;
+  if (logoId != null) ws.addImage(logoId, { tl: { col: 0.1, row: 0.15 }, ext: { width: 150, height: 51 }, editAs: 'oneCell' });
+
+  ws.mergeCells(1, 3, 1, last);
+  Object.assign(ws.getCell(1, 3), {
+    value: title,
+    font: { name: SERIF, size: 18, color: { argb: C.deep } },
+    alignment: { vertical: 'bottom' },
+  });
+  ws.mergeCells(2, 3, 2, last);
+  Object.assign(ws.getCell(2, 3), {
+    value: subtitle,
+    font: { name: SANS, size: 10, color: { argb: C.ink3 } },
+    alignment: { vertical: 'top' },
+  });
+  for (let c = 1; c <= last; c += 1) ws.getCell(3, c).border = { bottom: { style: 'medium', color: { argb: C.green } } };
+
+  const head = ws.getRow(HEAD_ROW);
+  head.height = 44;
+  columns.forEach((col, i) => {
+    Object.assign(head.getCell(i + 1), {
+      value: col.header,
+      font: { name: SANS, size: 9, bold: true, color: { argb: C.white } },
+      fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: C.deep } },
+      alignment: { vertical: 'middle', horizontal: col.align || (col.numFmt && col.numFmt !== DATE && col.numFmt !== DATE_TIME ? 'right' : 'left'), wrapText: true, indent: col.align ? 0 : 1 },
+    });
+  });
+  return ws;
+}
+
+function fillRow(row, columns, values, { highlight = false, separator = false } = {}) {
+  row.height = 18;
+  columns.forEach((col, i) => {
+    const cell = row.getCell(i + 1);
+    cell.value = values[i];
+    if (col.numFmt) cell.numFmt = col.numFmt;
+    cell.font = col.link && values[i]
+      ? { name: SANS, size: 10, color: { argb: C.greenInk }, underline: true }
+      : { name: SANS, size: 10, bold: !!col.bold, color: { argb: C.ink } };
+    const isNumber = typeof values[i] === 'number' || values[i] instanceof Date;
+    cell.alignment = {
+      vertical: 'middle',
+      horizontal: col.align || (isNumber && col.numFmt !== DATE && col.numFmt !== DATE_TIME ? 'right' : 'left'),
+      indent: col.align ? 0 : 1,
+    };
+    cell.border = { bottom: thin(C.ruleSoft), ...(separator ? { top: thin(C.separator) } : {}) };
+    if (highlight) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C.redWash } };
+  });
+}
+
+async function saveBook(book, fileName) {
+  const buffer = await book.xlsx.writeBuffer();
+  const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const url = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement('a'), { href: url, download: fileName });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+export async function exportTracksToExcel(summaries, fileName) {
+  const [mod, logo] = await Promise.all([import('exceljs'), loadLogo().catch(() => null)]);
+  const ExcelJS = mod.default ?? mod;
+  const book = new ExcelJS.Workbook();
+  book.creator = 'Madeyso Ferretería';
+  book.created = new Date();
+  const logoId = logo ? book.addImage({ base64: logo, extension: 'png' }) : null;
+
+  const chapters = summaries.map((summary) => ({ summary }));
+  const period = reportPeriod(chapters) || 'Sin recorridos';
+  const subtitle = `${period} · ${totalsLine(reportTotals(chapters))}`;
+
+  // Resumen: un renglón por recorrido y el total, que respeta los filtros
+  const summary = addSheet(book, { name: 'Resumen', title: 'Reporte de recorridos', subtitle, columns: SUMMARY_COLUMNS, logoId });
+  summaries.forEach((s, i) => {
+    fillRow(summary.getRow(HEAD_ROW + 1 + i), SUMMARY_COLUMNS, SUMMARY_COLUMNS.map((c) => c.value(s)));
+  });
+  if (summaries.length > 1) {
+    const first = HEAD_ROW + 1;
+    const lastRow = HEAD_ROW + summaries.length;
+    const total = summary.getRow(lastRow + 1);
+    total.height = 20;
+    SUMMARY_COLUMNS.forEach((col, i) => {
+      const cell = total.getCell(i + 1);
+      const letter = summary.getColumn(i + 1).letter;
+      if (i === 0) cell.value = 'Total';
+      else if (col.total) {
+        const result = summaries.reduce((sum, s) => sum + (Number(col.value(s)) || 0), 0);
+        cell.value = { formula: `SUBTOTAL(9,${letter}${first}:${letter}${lastRow})`, result };
+        if (col.numFmt) cell.numFmt = col.numFmt;
+      }
+      cell.font = { name: SANS, size: 10, bold: true, color: { argb: C.ink } };
+      cell.alignment = { vertical: 'middle', horizontal: col.total ? 'right' : 'left', indent: 1 };
+      cell.border = { top: { style: 'thin', color: { argb: C.ink } } };
+    });
+  }
+  if (summaries.length) summary.autoFilter = { from: { row: HEAD_ROW, column: 1 }, to: { row: HEAD_ROW + summaries.length, column: SUMMARY_COLUMNS.length } };
+
+  // Paradas: una regla separa cada recorrido; la parada más larga va en rojo
+  const stopsSheet = addSheet(book, { name: 'Paradas', title: 'Paradas de cada recorrido', subtitle, columns: STOP_COLUMNS, logoId });
+  let r = HEAD_ROW + 1;
+  summaries.forEach((s, t) => {
+    const longest = longestStop(s);
+    s.stops.forEach((stop, k) => {
+      const row = stopsSheet.getRow(r);
+      const isLongest = longest?.id === stop.id;
+      fillRow(row, STOP_COLUMNS, STOP_COLUMNS.map((c) => c.value(s, stop)), { highlight: isLongest, separator: t > 0 && k === 0 });
+      if (isLongest) row.getCell(4).font = { name: SANS, size: 10, bold: true, color: { argb: C.red } };
+      r += 1;
+    });
+  });
+  if (r > HEAD_ROW + 1) stopsSheet.autoFilter = { from: { row: HEAD_ROW, column: 1 }, to: { row: r - 1, column: STOP_COLUMNS.length } };
+
+  await saveBook(book, fileName);
 }

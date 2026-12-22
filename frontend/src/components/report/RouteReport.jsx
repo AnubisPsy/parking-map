@@ -258,7 +258,7 @@ function TripsTable({ summary: s }) {
   const when = (d) => (multiDay || !sameDay(d, s.start) ? `${dayMonth(d)}, ${formatClock(d)}` : formatClock(d));
   return (
     <section aria-labelledby={`${chapterAnchor(s)}-viajes`}>
-      <h3 id={`${chapterAnchor(s)}-viajes`} className="memoria-subtitle">Viajes desde {s.trips.base}</h3>
+      <h3 id={`${chapterAnchor(s)}-viajes`} className="memoria-table-title">Viajes desde {s.trips.base}</h3>
       <div style={{ overflowX: 'auto' }}>
         <table className="memoria-table memoria-trips">
           <thead>
@@ -277,9 +277,7 @@ function TripsTable({ summary: s }) {
                 <td className="memoria-stop-no">{trip.n}</td>
                 <td className="memoria-trip-where">
                   {trip.destinations.join(' → ')}
-                  <span className="memoria-address">
-                    {tripStopsLabel(trip)}
-                  </span>
+                  {trip.stops.length > 0 && <span className="memoria-address">{tripStopsLabel(trip)}</span>}
                 </td>
                 <td className="num" data-label="Salió">{when(trip.depart)}</td>
                 <td className="num" data-label="Regresó">{trip.returned ? when(trip.back) : <span className="muted">Sin regreso</span>}</td>

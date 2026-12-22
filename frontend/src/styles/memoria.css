@@ -206,7 +206,7 @@
 }
 .memoria-trips-note svg { color: var(--m-green-ink); flex-shrink: 0; margin-top: 2px; }
 .memoria-trips-note strong { font-weight: 650; }
-.memoria-subtitle { font-family: var(--m-serif); font-weight: 600; font-size: 18px; color: var(--m-deep); margin-bottom: 8px; }
+.memoria-table-title { font-family: var(--m-serif); font-weight: 600; font-size: 18px; color: var(--m-deep); margin-bottom: 8px; }
 .memoria-trips td:first-child, .memoria-trips th:first-child { width: 56px; }
 .memoria-trip-where { font-weight: 600; }
 .memoria-trip-where .memoria-address { font-weight: 400; }

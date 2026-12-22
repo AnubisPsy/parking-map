@@ -100,7 +100,10 @@ export function summarizeTrack(track, parkings) {
   const parkedMinutes = stops.reduce((sum, s) => sum + s.minutes, 0);
 
   // Idas y vueltas a la base; null si el recorrido fue de ida
-  const trips = findTrips({ stops, points: track.points || [], start, end });
+  const trips = findTrips({
+    stops, points: track.points || [], start, end,
+    nameAt: (latitude, longitude) => placeLabel({ latitude, longitude }, places),
+  });
   for (const stop of stops) {
     stop.atBase = trips?.baseStops.has(stop.id) || false;
     stop.trip = trips?.trips.find((t) => t.stops.includes(stop))?.n ?? null;

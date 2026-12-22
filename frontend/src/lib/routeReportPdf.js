@@ -313,7 +313,7 @@ async function drawChapter(doc, { summary: s, points }) {
       head: [['Viaje', 'A dónde fue', 'Salió', 'Regresó', 'Duración', 'Recorrido']],
       body: trips.trips.map((trip) => [
         String(trip.n),
-        `${trip.destinations.join(' → ')} · ${tripStopsLabel(trip).toLowerCase()}`,
+        [trip.destinations.join(' → '), tripStopsLabel(trip).toLowerCase()].filter(Boolean).join(' · '),
         when(trip.depart),
         trip.returned ? when(trip.back) : 'Sin regreso',
         formatMinutes(trip.minutes),

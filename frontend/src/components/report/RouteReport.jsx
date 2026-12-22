@@ -10,7 +10,7 @@ import {
 import { formatClock, formatKm, googleMapsUrl } from '../../lib/trackSummary';
 import { explainError } from '../../lib/errors';
 import { showToast } from '../../lib/toast';
-import { downloadTracks } from '../tracks/TrackReport';
+import { ExcelButton } from '../tracks/TrackReport';
 import { ReportHeader } from './parts';
 
 // Reporte de recorridos con la marca Madeyso: un capítulo por recorrido con la lámina
@@ -32,9 +32,7 @@ export default function RouteReportView({ chapters, period, backTo, expiresAt, c
         {extraActions}
         {chapters.length > 0 && (
           <>
-            <button className="btn btn-secondary" onClick={() => downloadTracks(summaries, `${fileStem}.xlsx`)}>
-              <FileSpreadsheet size={15} /> Excel
-            </button>
+            <ExcelButton summaries={summaries} fileName={`${fileStem}.xlsx`} icon={FileSpreadsheet}>Excel</ExcelButton>
             <PdfButton chapters={chapters} period={period} fileName={`${fileStem}.pdf`} />
           </>
         )}

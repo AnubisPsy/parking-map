@@ -1,10 +1,12 @@
-import { formatClock, formatMinutes, googleMapsUrl } from './trackSummary';
-import { longestStop, reportPeriod, reportTotals, totalsLine } from './routeReport';
+import { formatClock, formatKm, formatMinutes, googleMapsUrl } from './trackSummary';
+import { renderRouteImage } from './routeImage';
+import { chapterSpan, chapterTitle, longestStop, reportPeriod, reportTotals, routeUrl, totalsLine } from './routeReport';
+import { plural } from './format';
 
 // Excel de recorridos con la marca Madeyso: encabezado con logo, título y periodo,
 // encabezados de columna en verde profundo, filetes finos y el pie «MADEYSO» al
-// imprimir. Dos hojas, como siempre: «Resumen» (un renglón por recorrido) y
-// «Paradas» (un renglón por parada). Fechas y tiempos son valores de Excel de verdad:
+// imprimir. «Resumen» (un renglón por recorrido), «Paradas» (un renglón por parada) y
+// «Mapas» (la lámina de la ruta de cada recorrido, como en el PDF). Fechas y tiempos son valores de Excel de verdad:
 // se pueden ordenar, filtrar y sumar.
 
 const C = {
@@ -94,18 +96,19 @@ async function loadLogo() {
 }
 
 // Logo, título, periodo y la regla verde; luego los encabezados de columna
-function addSheet(book, { name, title, subtitle, columns, logoId }) {
+// `table: false`: sin encabezados de columna ni paneles fijos (la hoja de mapas)
+function addSheet(book, { name, title, subtitle, columns, logoId, table = true, orientation = 'landscape' }) {
   const ws = book.addWorksheet(name, {
     properties: { tabColor: { argb: C.deep } },
-    views: [{ state: 'frozen', ySplit: HEAD_ROW, showGridLines: false }],
+    views: [table ? { state: 'frozen', ySplit: HEAD_ROW, showGridLines: false } : { showGridLines: false }],
     pageSetup: {
       paperSize: 1, // carta
-      orientation: 'landscape',
+      orientation,
       fitToPage: true,
       fitToWidth: 1,
       fitToHeight: 0,
       margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.6, header: 0.3, footer: 0.3 },
-      printTitlesRow: `${HEAD_ROW}:${HEAD_ROW}`,
+      ...(table ? { printTitlesRow: `${HEAD_ROW}:${HEAD_ROW}` } : {}),
     },
     headerFooter: { oddFooter: `&L&"${SANS},Bold"&9MADEYSO&R&"${SANS},Regular"&9Página &P de &N` },
   });
@@ -132,6 +135,7 @@ function addSheet(book, { name, title, subtitle, columns, logoId }) {
     alignment: { vertical: 'top' },
   });
   for (let c = 1; c <= last; c += 1) ws.getCell(3, c).border = { bottom: { style: 'medium', color: { argb: C.green } } };
+  if (!table) return ws;
 
   const head = ws.getRow(HEAD_ROW);
   head.height = 44;
@@ -164,6 +168,92 @@ function fillRow(row, columns, values, { highlight = false, separator = false } 
     cell.border = { bottom: thin(C.ruleSoft), ...(separator ? { top: thin(C.separator) } : {}) };
     if (highlight) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C.redWash } };
   });
+}
+
+// Hoja «Mapas»: por cada recorrido, su título, las cifras, la lámina de la ruta con las
+// paradas numeradas, qué significa cada marca y el enlace a la ruta en Google Maps.
+// Al imprimir, cada recorrido va en su propia hoja.
+const PLATE = { width: 760, height: 400 };
+const PLATE_ROWS = 20; // 20 renglones de 20 px = 400 px
+const MAP_COLUMNS = Array.from({ length: 10 }, () => ({ width: 11 }));
+
+async function addMapsSheet(book, { summaries, subtitle, logoId }) {
+  const ws = addSheet(book, { name: 'Mapas', title: 'Mapas de los recorridos', subtitle, columns: MAP_COLUMNS, logoId, table: false, orientation: 'portrait' });
+  const last = MAP_COLUMNS.length;
+  let r = HEAD_ROW;
+  for (const s of summaries) {
+    const longest = longestStop(s);
+    let image = null;
+    try {
+      // eslint-disable-next-line no-await-in-loop -- un mapa a la vez: cada uno pide sus mosaicos
+      image = await renderRouteImage({ key: s.id, points: s.points, stops: s.stops, longestId: longest?.id, ...PLATE });
+    } catch {
+      image = null;
+    }
+
+    ws.mergeCells(r, 1, r, last);
+    Object.assign(ws.getCell(r, 1), { value: chapterTitle(s), font: { name: SERIF, size: 15, color: { argb: C.deep } }, alignment: { vertical: 'bottom' } });
+    ws.getRow(r).height = 24;
+    ws.mergeCells(r + 1, 1, r + 1, last);
+    Object.assign(ws.getCell(r + 1, 1), {
+      value: `${chapterSpan(s)} · ${formatKm(s.distanceKm)} · ${s.stops.length} ${plural(s.stops.length, 'parada')} · detenido ${formatMinutes(s.parkedMinutes)}`,
+      font: { name: SANS, size: 10, color: { argb: C.ink3 } },
+      alignment: { vertical: 'top' },
+    });
+    ws.getRow(r + 1).height = 18;
+    for (let c = 1; c <= last; c += 1) ws.getCell(r + 1, c).border = { bottom: thin(C.green) };
+    ws.getRow(r + 2).height = 6;
+
+    const top = r + 3;
+    for (let i = 0; i < PLATE_ROWS; i += 1) ws.getRow(top + i).height = 15;
+    if (image) {
+      const id = book.addImage({ base64: image, extension: 'jpeg' });
+      ws.addImage(id, { tl: { col: 0, row: top - 1 }, ext: PLATE, editAs: 'oneCell' });
+    } else {
+      ws.mergeCells(top, 1, top + PLATE_ROWS - 1, last);
+      Object.assign(ws.getCell(top, 1), {
+        value: 'Sin puntos GPS para dibujar la ruta.',
+        font: { name: SANS, size: 10, color: { argb: C.ink3 } },
+        alignment: { vertical: 'middle', horizontal: 'center' },
+        border: { top: thin(C.rule), bottom: thin(C.rule), left: thin(C.rule), right: thin(C.rule) },
+      });
+    }
+
+    let row = top + PLATE_ROWS;
+    ws.mergeCells(row, 1, row, last);
+    const legend = [
+      { text: 'Salida: ', font: { name: SANS, size: 9, bold: true, color: { argb: C.ink3 } } },
+      { text: 'anillo blanco · ', font: { name: SANS, size: 9, color: { argb: C.ink3 } } },
+      { text: 'Llegada: ', font: { name: SANS, size: 9, bold: true, color: { argb: C.ink3 } } },
+      { text: 'cuadro · ', font: { name: SANS, size: 9, color: { argb: C.ink3 } } },
+      { text: 'Paradas: ', font: { name: SANS, size: 9, bold: true, color: { argb: C.ink3 } } },
+      { text: 'numeradas en orden', font: { name: SANS, size: 9, color: { argb: C.ink3 } } },
+    ];
+    if (longest) {
+      legend.push(
+        { text: ' · ', font: { name: SANS, size: 9, color: { argb: C.ink3 } } },
+        { text: `En rojo: ${longest.place || `parada ${longest.index}`}, ${formatMinutes(longest.minutes)} (parada ${longest.index})`, font: { name: SANS, size: 9, bold: true, color: { argb: C.red } } },
+      );
+    }
+    Object.assign(ws.getCell(row, 1), { value: { richText: legend }, alignment: { vertical: 'middle', wrapText: true } });
+    ws.getRow(row).height = 20;
+    row += 1;
+
+    const route = routeUrl(s.points, s.stops);
+    if (route) {
+      ws.mergeCells(row, 1, row, last);
+      Object.assign(ws.getCell(row, 1), {
+        value: { text: 'Abrir la ruta en Google Maps', hyperlink: route, tooltip: 'Salida, paradas y llegada en Google Maps' },
+        font: { name: SANS, size: 10, color: { argb: C.greenInk }, underline: true },
+        alignment: { vertical: 'middle' },
+      });
+      ws.getRow(row).height = 18;
+      row += 1;
+    }
+    ws.getRow(row).addPageBreak();
+    r = row + 1;
+  }
+  return ws;
 }
 
 async function saveBook(book, fileName) {
@@ -229,6 +319,8 @@ export async function exportTracksToExcel(summaries, fileName) {
     });
   });
   if (r > HEAD_ROW + 1) stopsSheet.autoFilter = { from: { row: HEAD_ROW, column: 1 }, to: { row: r - 1, column: STOP_COLUMNS.length } };
+
+  if (summaries.length) await addMapsSheet(book, { summaries, subtitle, logoId });
 
   await saveBook(book, fileName);
 }

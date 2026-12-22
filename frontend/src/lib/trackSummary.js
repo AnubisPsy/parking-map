@@ -112,6 +112,8 @@ export function summarizeTrack(track, parkings) {
     distanceKm: distance,
     stops,
     longestStop: stops.reduce((best, s) => (!best || s.minutes > best.minutes ? s : best), null),
+    // Los puntos GPS, para dibujar la ruta en los reportes (referencia, no copia)
+    points: track.points || [],
   };
 }
 

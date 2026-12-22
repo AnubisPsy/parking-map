@@ -80,3 +80,22 @@ export function tracksByWeek(tracks) {
   }
   return [...weeks.values()].sort((a, b) => b.from.localeCompare(a.from));
 }
+
+// Google Maps acepta pocas paradas intermedias en un enlace de ruta: si hay más, se
+// quedan las de más tiempo, en el orden en que se hicieron
+const MAX_WAYPOINTS = 9;
+export function routeUrl(points, stops) {
+  const at = (lat, lng) => `${+lat.toFixed(6)},${+lng.toFixed(6)}`;
+  const located = stops.filter((st) => Number.isFinite(st.latitude) && Number.isFinite(st.longitude));
+  const kept = located.length > MAX_WAYPOINTS
+    ? [...located].sort((a, b) => b.minutes - a.minutes).slice(0, MAX_WAYPOINTS).sort((a, b) => a.index - b.index)
+    : located;
+  const first = points[0];
+  const last = points[points.length - 1];
+  const origin = first ? at(first.lat, first.lng) : kept.length ? at(kept[0].latitude, kept[0].longitude) : null;
+  const destination = last ? at(last.lat, last.lng) : kept.length ? at(kept.at(-1).latitude, kept.at(-1).longitude) : null;
+  if (!origin || !destination) return null;
+  const params = new URLSearchParams({ api: '1', origin, destination, travelmode: 'driving' });
+  if (kept.length) params.set('waypoints', kept.map((st) => at(st.latitude, st.longitude)).join('|'));
+  return `https://www.google.com/maps/dir/?${params}`;
+}

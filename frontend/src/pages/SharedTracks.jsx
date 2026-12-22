@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Navigate, useParams, useSearchParams } from 'react-router-dom';
-import { Download, Route } from 'lucide-react';
+import { Route } from 'lucide-react';
 import { useShareData } from '../api/queries';
 import LinkMessage from '../components/ui/LinkMessage';
 import { buildUnitColors, NEUTRAL } from '../lib/colors';
@@ -9,7 +9,7 @@ import { clipTracks, localDateKey, stopInWindow } from '../lib/parkingGroups';
 import { summarizeTrack } from '../lib/trackSummary';
 import { buildChapters, reportPeriod } from '../lib/routeReport';
 import RouteReportView from '../components/report/RouteReport';
-import { downloadTracks, TrackDetail, TrackList } from '../components/tracks/TrackReport';
+import { ExcelButton, TrackDetail, TrackList } from '../components/tracks/TrackReport';
 import { SharedHeader, ShareNote } from '../components/ui/AppHeader';
 import { Skeleton } from '../components/ui/Skeleton';
 import { EmptyState, ErrorState, FullPageMessage } from '../components/ui/States';
@@ -95,9 +95,9 @@ export function SharedTracksView({ data, nav, win }) {
           </p>
         </div>
         {!single && summaries.length > 0 && (
-          <button className="btn btn-primary" onClick={() => downloadTracks(summaries, `recorridos-${localDateKey(new Date())}.xlsx`)}>
-            <Download size={15} /> Exportar todos ({summaries.length})
-          </button>
+          <ExcelButton className="btn btn-primary" summaries={summaries} fileName={`recorridos-${localDateKey(new Date())}.xlsx`}>
+            Exportar todos ({summaries.length})
+          </ExcelButton>
         )}
       </section>
 

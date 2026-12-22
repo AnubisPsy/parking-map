@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Download, ExternalLink, Map as MapIcon, MapPin } from 'lucide-react';
+import { Download, ExternalLink, Loader2, Map as MapIcon, MapPin } from 'lucide-react';
 import { exportTracksToExcel } from '../../lib/exportTracks';
 import { formatDate, formatMinutes, formatSpan, plural } from '../../lib/format';
 import { localDateKey } from '../../lib/parkingGroups';
@@ -23,6 +23,26 @@ export async function downloadTracks(summaries, fileName) {
   } catch (err) {
     showToast(explainError(err, 'No se pudo generar el Excel. Intenta de nuevo.').message);
   }
+}
+
+// Botón de Excel: dibujar los mapas de la hoja «Mapas» toma unos segundos, así que
+// avisa mientras prepara el archivo
+export function ExcelButton({ summaries, fileName, className = 'btn btn-secondary', icon: Icon = Download, children }) {
+  const [busy, setBusy] = useState(false);
+  async function handle() {
+    setBusy(true);
+    try {
+      await downloadTracks(summaries, fileName);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <button className={className} onClick={handle} disabled={busy || summaries.length === 0} aria-busy={busy || undefined}>
+      {busy ? <Loader2 size={15} className="spin" /> : <Icon size={15} />}
+      {busy ? 'Preparando Excel…' : children}
+    </button>
+  );
 }
 
 export function TrackList({ summaries, selectedId, unitColors, onSelect }) {
@@ -73,9 +93,7 @@ export function TrackDetail({ summary: s, color, mapTo }) {
               <MapIcon size={15} /> Ver en el mapa
             </Link>
           )}
-          <button className="btn btn-secondary" onClick={() => downloadTracks([s], fileName)}>
-            <Download size={15} /> Exportar este recorrido
-          </button>
+          <ExcelButton summaries={[s]} fileName={fileName}>Exportar este recorrido</ExcelButton>
         </div>
       </div>
 

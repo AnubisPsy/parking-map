@@ -1,6 +1,6 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Download, FileSpreadsheet, FileText, Route, Share2 } from 'lucide-react';
+import { FileSpreadsheet, FileText, Route, Share2 } from 'lucide-react';
 import { useApplyImportedTracks, useParkings, useTracks } from '../api/queries';
 import { buildUnitColors, NEUTRAL } from '../lib/colors';
 import { plural } from '../lib/format';
@@ -9,7 +9,7 @@ import { summarizeTrack } from '../lib/trackSummary';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import AppHeader from '../components/ui/AppHeader';
 import DatePresets from '../components/ui/DatePresets';
-import { downloadTracks, TrackDetail, TrackList } from '../components/tracks/TrackReport';
+import { ExcelButton, TrackDetail, TrackList } from '../components/tracks/TrackReport';
 import { Skeleton } from '../components/ui/Skeleton';
 import { EmptyState, ErrorState } from '../components/ui/States';
 
@@ -76,13 +76,9 @@ export default function Tracks() {
           <button className="btn btn-secondary" disabled={summaries.length === 0} onClick={() => setShowShare(true)}>
             <Share2 size={15} /> Compartir
           </button>
-          <button
-            className="btn btn-primary"
-            disabled={summaries.length === 0}
-            onClick={() => downloadTracks(summaries, `recorridos-${localDateKey(new Date())}.xlsx`)}
-          >
-            <Download size={15} /> Exportar todos ({summaries.length})
-          </button>
+          <ExcelButton className="btn btn-primary" summaries={summaries} fileName={`recorridos-${localDateKey(new Date())}.xlsx`}>
+            Exportar todos ({summaries.length})
+          </ExcelButton>
         </div>
       </section>
 

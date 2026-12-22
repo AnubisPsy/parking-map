@@ -4,7 +4,7 @@ import { formatMinutes, plural } from './format';
 import { localDateKey } from './parkingGroups';
 import { renderRouteImage } from './routeImage';
 import { chapterSpan, chapterTitle, dayStrip, longestStop, reportTotals } from './routeReport';
-import { formatClock, formatKm } from './trackSummary';
+import { formatClock, formatKm, googleMapsUrl } from './trackSummary';
 
 // PDF tamaño carta del reporte de recorridos, con la misma voz que la página:
 // portada verde con el logo y el índice, y una hoja por recorrido con la lámina del
@@ -79,10 +79,32 @@ const font = (doc, family, style, size, color = COLOR.ink) => {
   doc.setTextColor(...color);
 };
 
+// Google Maps acepta pocas paradas intermedias en un enlace de ruta: si hay más, se
+// quedan las de más tiempo, en el orden en que se hicieron
+const MAX_WAYPOINTS = 9;
+function routeUrl(points, stops) {
+  const at = (lat, lng) => `${+lat.toFixed(6)},${+lng.toFixed(6)}`;
+  const located = stops.filter((st) => Number.isFinite(st.latitude) && Number.isFinite(st.longitude));
+  const kept = located.length > MAX_WAYPOINTS
+    ? [...located].sort((a, b) => b.minutes - a.minutes).slice(0, MAX_WAYPOINTS).sort((a, b) => a.index - b.index)
+    : located;
+  const first = points[0];
+  const last = points[points.length - 1];
+  const origin = first ? at(first.lat, first.lng) : kept.length ? at(kept[0].latitude, kept[0].longitude) : null;
+  const destination = last ? at(last.lat, last.lng) : kept.length ? at(kept.at(-1).latitude, kept.at(-1).longitude) : null;
+  if (!origin || !destination) return null;
+  const params = new URLSearchParams({ api: '1', origin, destination, travelmode: 'driving' });
+  if (kept.length) params.set('waypoints', kept.map((st) => at(st.latitude, st.longitude)).join('|'));
+  return `https://www.google.com/maps/dir/?${params}`;
+}
+
 const sameDay = (a, b) => localDateKey(a) === localDateKey(b);
 const dayMonth = (d) => d.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
 
+// Devuelve dónde quedó cada renglón del índice ({ row, page, x, y, w, h }), para
+// enlazarlo a su hoja cuando ya se sepa en qué página empieza cada recorrido
 function drawCover(doc, { logo, period, totals, chapters }) {
+  const rows = [];
   const bandH = 292;
   doc.setFillColor(...COLOR.deep);
   doc.rect(0, 0, PAGE_W, bandH, 'F');
@@ -119,8 +141,22 @@ function drawCover(doc, { logo, period, totals, chapters }) {
     columnStyles: { 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 0: { font: 'PublicSansSemi', fontStyle: 'normal' } },
     didParseCell: (data) => {
       if (data.section !== 'body' && data.column.index >= 2) data.cell.styles.halign = 'right';
+      // La unidad se lee como enlace: lleva a su hoja
+      if (data.section === 'body' && data.column.index === 0) data.cell.styles.textColor = COLOR.greenInk;
+    },
+    didDrawCell: (data) => {
+      if (data.section !== 'body' || data.column.index !== 0) return;
+      rows.push({
+        row: data.row.index,
+        page: doc.getCurrentPageInfo().pageNumber,
+        x: data.cell.x,
+        y: data.cell.y,
+        w: CONTENT_W,
+        h: data.cell.height,
+      });
     },
   });
+  return rows;
 }
 
 function tableStyle() {
@@ -134,6 +170,7 @@ function tableStyle() {
 
 async function drawChapter(doc, { summary: s, points }) {
   doc.addPage();
+  const page = doc.getCurrentPageInfo().pageNumber;
   let y = 100;
   font(doc, 'Spectral', 'bold', 22);
   doc.text(chapterTitle(s), M, y);
@@ -172,8 +209,11 @@ async function drawChapter(doc, { summary: s, points }) {
   } catch {
     image = null;
   }
+  const route = routeUrl(points, s.stops);
   if (image) {
     doc.addImage(image, 'JPEG', M, y, CONTENT_W, mapH, `mapa-${s.id}`, 'FAST');
+    // Tocar la lámina abre la ruta completa en Google Maps, donde sí se mueve y se acerca
+    if (route) doc.link(M, y, CONTENT_W, mapH, { url: route });
   } else {
     doc.setDrawColor(...COLOR.rule);
     doc.setLineDashPattern([3, 3], 0);
@@ -198,6 +238,16 @@ async function drawChapter(doc, { summary: s, points }) {
   }
   if (s.stops.length) legend((x, cy) => { doc.setFillColor(...COLOR.deep); doc.circle(x, cy, 4, 'F'); }, 'Parada, en orden');
   if (longest) legend((x, cy) => { doc.setFillColor(...COLOR.red); doc.circle(x, cy, 4, 'F'); }, 'Donde estuvo más tiempo');
+  if (route) {
+    const label = 'Abrir la ruta en Google Maps';
+    font(doc, 'PublicSansSemi', 'normal', 8.5, COLOR.greenInk);
+    const w = doc.getTextWidth(label);
+    doc.text(label, PAGE_W - M, y, { align: 'right' });
+    doc.setDrawColor(...COLOR.greenInk);
+    doc.setLineWidth(0.5);
+    doc.line(PAGE_W - M - w, y + 1.5, PAGE_W - M, y + 1.5);
+    doc.link(PAGE_W - M - w, y - 8, w, 11, { url: route });
+  }
   y += 30;
 
   // Cuatro cifras en fila, cada una con su rótulo literal
@@ -234,7 +284,7 @@ async function drawChapter(doc, { summary: s, points }) {
   if (s.stops.length === 0) {
     font(doc, 'PublicSans', 'normal', 10, COLOR.ink3);
     doc.text('Este recorrido no trae paradas registradas.', M, y + 10);
-    return;
+    return page;
   }
 
   const multiDay = !sameDay(s.start, s.end);
@@ -257,9 +307,21 @@ async function drawChapter(doc, { summary: s, points }) {
         data.cell.styles.fillColor = COLOR.redWash;
         if (data.column.index === 0) data.cell.styles.textColor = COLOR.red;
       }
+      // El lugar se lee como enlace: abre la parada en Google Maps
+      if (data.section === 'body' && data.column.index === 1 && hasPlace(s.stops[data.row.index])) {
+        data.cell.styles.textColor = COLOR.greenInk;
+      }
+    },
+    didDrawCell: (data) => {
+      const stop = s.stops[data.row.index];
+      if (data.section !== 'body' || data.column.index !== 1 || !hasPlace(stop)) return;
+      doc.link(data.cell.x, data.cell.y, data.cell.width, data.cell.height, { url: googleMapsUrl(stop.latitude, stop.longitude) });
     },
   });
+  return page;
 }
+
+const hasPlace = (stop) => Number.isFinite(stop?.latitude) && Number.isFinite(stop?.longitude);
 
 // La misma bandera que la app: asta y paño rojo
 function drawFlag(doc, x, y) {
@@ -306,6 +368,14 @@ function drawRunningParts(doc, { logo, period }) {
       doc.addImage(logo, 'PNG', M, 30, logoW, logoW * LOGO_RATIO, 'logo');
       font(doc, 'PublicSans', 'normal', 9, COLOR.ink3);
       doc.text(`Reporte de recorridos · ${period}`, PAGE_W - M, 46, { align: 'right' });
+      const back = 'Volver al índice';
+      font(doc, 'PublicSansSemi', 'normal', 9, COLOR.greenInk);
+      const bw = doc.getTextWidth(back);
+      doc.text(back, PAGE_W - M, 61, { align: 'right' });
+      doc.setDrawColor(...COLOR.greenInk);
+      doc.setLineWidth(0.5);
+      doc.line(PAGE_W - M - bw, 62.5, PAGE_W - M, 62.5);
+      doc.link(PAGE_W - M - bw, 52, bw, 12, { pageNumber: 1 });
       doc.setDrawColor(...COLOR.rule);
       doc.setLineWidth(0.6);
       doc.line(M, 72, PAGE_W - M, 72);
@@ -313,8 +383,9 @@ function drawRunningParts(doc, { logo, period }) {
     doc.setDrawColor(...COLOR.green);
     doc.setLineWidth(1);
     doc.line(M, PAGE_H - 40, PAGE_W - M, PAGE_H - 40);
+    font(doc, 'PublicSansSemi', 'normal', 8.5, COLOR.ink3);
+    doc.text('MADEYSO', M, PAGE_H - 26, { charSpace: 0.6 });
     font(doc, 'PublicSans', 'normal', 8.5, COLOR.ink3);
-    doc.text('Madeyso Ferretería · Hazlo bien, hazlo mejor', M, PAGE_H - 26);
     doc.text(`Página ${i} de ${pages}`, PAGE_W - M, PAGE_H - 26, { align: 'right' });
   }
 }
@@ -325,11 +396,25 @@ export async function downloadRouteReportPdf({ chapters, period, fileName }) {
   const totals = reportTotals(chapters);
   doc.setProperties({ title: `Reporte de recorridos · ${period}`, author: 'Madeyso Ferretería', subject: 'Recorridos GPS de la flota' });
 
-  drawCover(doc, { logo, period, totals, chapters });
+  const indexRows = drawCover(doc, { logo, period, totals, chapters });
+  const starts = [];
   for (const chapter of chapters) {
     // eslint-disable-next-line no-await-in-loop -- un mapa a la vez: cada uno pide sus mosaicos
-    await drawChapter(doc, chapter);
+    starts.push(await drawChapter(doc, chapter));
   }
+
+  // Cada renglón del índice lleva a la hoja de su recorrido
+  for (const { row, page, x, y, w, h } of indexRows) {
+    doc.setPage(page);
+    doc.link(x, y, w, h, { pageNumber: starts[row] });
+  }
+
+  // Marcadores del documento: el panel lateral del lector, una entrada por recorrido
+  doc.outline.add(null, 'Portada e índice', { pageNumber: 1 });
+  chapters.forEach(({ summary: s }, i) => {
+    doc.outline.add(null, `${chapterTitle(s)} · ${chapterSpan(s)}`, { pageNumber: starts[i] });
+  });
+
   drawRunningParts(doc, { logo, period });
   doc.save(fileName);
 }

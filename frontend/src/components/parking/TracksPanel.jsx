@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronDown, Route as RouteIcon } from 'lucide-react';
+import { ArrowRight, ChevronDown, FileText, Route as RouteIcon } from 'lucide-react';
 import RowDelete from '../ui/RowDelete';
 import { NEUTRAL } from '../../lib/colors';
 import { formatSpan, plural } from '../../lib/format';
@@ -31,7 +31,8 @@ function emptyMessage(view) {
 // `onDelete` es opcional (el mapa compartido es de solo lectura); `stopsTo`: a dónde lleva "Tabla de paradas".
 // `parkings`: todos los estacionamientos, para contar las paradas de cada recorrido.
 // `onShowRoute`: marca los recorridos que se ven y lleva al mapa, en un toque.
-export default function TracksPanel({ tracks, parkings, view, onGroupByDate, selectedCount, isSelected, unitColors, onToggle, onSetAll, onDelete, onShowRoute, stopsTo = '/recorridos' }) {
+// `reportTo`: el reporte con mapa de las unidades marcadas y las fechas que se ven (opcional).
+export default function TracksPanel({ tracks, parkings, view, onGroupByDate, selectedCount, isSelected, unitColors, onToggle, onSetAll, onDelete, onShowRoute, reportTo, stopsTo = '/recorridos' }) {
   // En móvil arranca cerrado para dejar espacio a la lista de registros
   const [open, setOpen] = useState(() => !window.matchMedia('(max-width: 820px)').matches);
   const label = viewLabel(view);
@@ -102,10 +103,17 @@ export default function TracksPanel({ tracks, parkings, view, onGroupByDate, sel
         </div>
       )}
       {open && tracks.length > 0 && (
-        // Lleva a otra página: va aparte de los controles de la lista
-        <Link to={stopsTo} className="link-btn track-table-link">
-          Tabla de paradas <ArrowRight size={13} aria-hidden="true" />
-        </Link>
+        // Llevan a otras páginas: van aparte de los controles de la lista
+        <div className="track-links">
+          {reportTo && (
+            <Link to={reportTo} className="btn btn-secondary track-report-btn">
+              <FileText size={14} aria-hidden="true" /> Armar reporte
+            </Link>
+          )}
+          <Link to={stopsTo} className="link-btn track-table-link">
+            Tabla de paradas <ArrowRight size={13} aria-hidden="true" />
+          </Link>
+        </div>
       )}
     </div>
   );

@@ -6,7 +6,7 @@ import { plural } from '../lib/format';
 import MapTypePicker, { MAP_TYPES } from './MapTypePicker';
 import MapUnmountGuard from './MapUnmountGuard';
 
-const PIN_COLOR = '#256abf';
+const PIN_COLOR = '#0b3d2c';
 
 function createPinIcon(color) {
   const svg = `<svg width="28" height="36" viewBox="0 0 28 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">

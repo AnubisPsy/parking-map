@@ -17,7 +17,7 @@ export function ReportHeader({ title, subtitle, backTo, backLabel = 'Reportes', 
   return (
     <>
       {/* En un enlace compartido la apertura ya lleva la marca: no hace falta la barra de la app */}
-      {!shared && <AppHeader />}
+      {!shared && <AppHeader plainBrand />}
       <section className="memoria-opening" aria-label="Encabezado del reporte">
         <div className="memoria-opening-inner">
           <span className="memoria-plate"><img src={LOGO_SRC} alt="Madeyso Ferretería" width="753" height="256" /></span>

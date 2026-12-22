@@ -118,7 +118,7 @@ components:
 
 **Creative North Star: "La memoria institucional"**
 
-Este sistema vale solo para la sección Reportes: la lista de reportes, el reporte de recorridos, los semanales y las infracciones, en la app, en los enlaces compartidos y en el PDF tamaño carta. Todo vive bajo la clase `.memoria`, que redefine dentro de los reportes las variables que usa la app (`--accent`, `--ink`, `--border`, `--danger` y las demás) para que apunten a la paleta Madeyso. El resto de Parking Map (mapa, recorridos, barra superior) conserva su estilo propio de operación, definido en `src/index.css`: gris cálido con acento azul, sin tokens Madeyso. No se mezclan: la marca entra solo donde empieza `.memoria`.
+Este sistema nació en la sección Reportes: la lista de reportes, el reporte de recorridos, los semanales y las infracciones, en la app, en los enlaces compartidos y en el PDF tamaño carta. Todo vive bajo la clase `.memoria`, que redefine dentro de los reportes las variables que usa la app (`--accent`, `--ink`, `--border`, `--danger` y las demás) para que apunten a la paleta Madeyso. La app de operación (Mapa, Recorridos, la barra superior y sus vistas compartidas) también lleva la marca, en un registro más sobrio: `src/styles/madeyso.css` cambia los valores de `src/index.css` por la paleta del logo, Public Sans para el texto, Spectral para los títulos de pantalla y las cifras, y esquinas de 4–8px. La barra superior lleva el logo y una regla verde; en los reportes muestra solo el nombre, porque el logo ya va en grande en la apertura. Los colores de cada unidad en el mapa no cambian: son datos, no marca. `.memoria` suma encima el registro de informe: la apertura verde profundo, los capítulos y la lámina.
 
 Cada reporte se lee como un documento impreso de la empresa: una apertura en verde profundo con el logo sobre una placa blanca, y debajo capítulos sobre papel blanco, uno por recorrido, separados por una regla verde. Cada capítulo trae una lámina de mapa grande, cuatro cifras en serif con su rótulo literal, la franja de la jornada en proporción al tiempo y la tabla de paradas en orden. El tono es serio pero elegante: tablas densas y tabulares, reglas finas, ninguna tarjeta con sombra.
 
@@ -245,7 +245,7 @@ Filas sobre una regla de tinta: nombre en Spectral 600 de 20 px, metadatos en la
 ## Do's and Don'ts
 
 ### Do:
-- **Do** limitar los tokens Madeyso al interior de `.memoria`; la app de operación conserva su gris cálido con acento azul.
+- **Do** dejar el registro de informe (apertura, capítulos, lámina) dentro de `.memoria`; la app de operación usa la misma paleta y tipos, sin aperturas oscuras.
 - **Do** separar piezas con reglas de 1 px (`regla`) y capítulos con una regla de 2 px en verde Madeyso.
 - **Do** poner cada cifra en Spectral verde profundo bajo su rótulo literal en Public Sans de 13 px.
 - **Do** usar números tabulares en todo el documento y alinear a la derecha las columnas numéricas.

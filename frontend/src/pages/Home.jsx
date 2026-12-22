@@ -65,6 +65,18 @@ function stopsLink(tracks, isSelected) {
   return track ? `/recorridos?track=${encodeURIComponent(track.id)}` : '/recorridos';
 }
 
+// "Armar reporte": las unidades de los recorridos marcados (o todas las que se ven) y las
+// fechas abiertas, para enviar la ruta con sus paradas en PDF
+function reportLink(tracks, isSelected, win) {
+  const marked = tracks.filter((t) => isSelected(t.id));
+  const units = [...new Set((marked.length ? marked : tracks).map((t) => t.unit_id))];
+  const params = new URLSearchParams();
+  if (win.from) params.set('desde', win.from);
+  if (win.to) params.set('hasta', win.to);
+  if (units.length) params.set('unidad', units.join(','));
+  return `/reports/recorridos?${params}`;
+}
+
 const isGroupBy = (id) => GROUP_OPTIONS.some((o) => o.id === id);
 const VIEW_PARAMS = ['groupBy', 'from', 'to', 'open'];
 
@@ -273,6 +285,7 @@ export default function Home() {
               onSetAll={setAllTracks}
               onDelete={handleDeleteTrack}
               stopsTo={stopsLink(rangeTracks, trackSelection.isSelected)}
+              reportTo={reportLink(rangeTracks, trackSelection.isSelected, trackWin)}
               onShowRoute={() => { setAllTracks(true); setMobileView('map'); }}
             />
           )}

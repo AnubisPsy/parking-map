@@ -70,7 +70,7 @@ export default function Tracks() {
         <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
           {summaries.length > 0 && (
             <Link className="btn btn-secondary" to={`/reports/recorridos?${reportQuery(unit, appliedFrom, appliedTo)}`}>
-              <FileText size={15} /> Ver reporte
+              <FileText size={15} /> Armar reporte
             </Link>
           )}
           <button className="btn btn-secondary" disabled={summaries.length === 0} onClick={() => setShowShare(true)}>

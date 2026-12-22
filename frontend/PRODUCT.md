@@ -41,9 +41,7 @@ No reemplaza la plataforma del proveedor de GPS: toma sus exportaciones y las vu
 
 ## Brand Commitments
 
-Esta versión (rama `feature/rastreo-gps`) conserva la interfaz de la app como está, salvo la sección Reportes.
-
-Los reportes (en la app, en los enlaces compartidos y en PDF) llevan la marca de la empresa, Madeyso Ferretería (confirmado por el usuario):
+Esta versión (rama `feature/rastreo-gps`) lleva la marca de la empresa, Madeyso Ferretería (confirmado por el usuario): primero en los reportes (en la app, en los enlaces compartidos y en PDF) y después también en Mapa y Recorridos, con sus vistas compartidas.
 
 - Logo: `logo-madeyso.png`. Palabra «MADEYSO» en verde, la última O en verde lima, «FERRETERIA» en negro, el lema «HAZLO BIEN, HAZLO MEJOR» en blanco sobre una pastilla roja y el sello rojo «Do it Best».
 - Colores: los del logo (verde, verde lima, negro, rojo).

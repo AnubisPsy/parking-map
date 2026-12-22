@@ -6,6 +6,7 @@ import { queryClient } from './api/queryClient';
 import App from './App';
 import Toaster from './components/ui/Toaster';
 import './index.css';
+import './styles/madeyso.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
